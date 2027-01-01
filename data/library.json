@@ -1,182 +1,134 @@
 {
   "meta": {
-    "title": "Pentest Test Case Library",
+    "title": "Manual Penetration Testing Guide",
     "author": "Pattharadanai Sanitjairak"
   },
   "engagements": [
     {
-      "id": "eng-web",
-      "code": "WEBP",
+      "id": "da854212-0488-41da-ab4a-792deee5297c",
+      "code": "WAPT",
       "name": "Web Application Penetration Testing",
-      "about": "## Purpose\n\nUse this engagement type when scoping or executing a **web application penetration test** — a black-box or grey-box assessment of a browser-reachable application and its APIs.\n\n## What belongs here\n\n- Authentication, session and access-control weaknesses\n- Input-handling flaws (injection, XSS, SSRF, file inclusion)\n- Business-logic abuse and workflow bypasses\n- Configuration and transport-security issues\n\n## Scope notes\n\n- Test cases describe **how to verify** a weakness in a controlled, authorized manner.\n- Every case assumes a signed scope and rules of engagement exist before testing starts.\n- Never run destructive payloads (deletes, mass updates, denial of service) without written approval.",
+      "about": "Web Application ถือเป็นหนึ่งใน Attack Surface ที่พบได้บ่อยที่สุดในการทำงานด้าน Cybersecurity ทำให้ผู้ปฏิบัติงานด้าน Penetration Testing มีโอกาสเกี่ยวข้องกับ Web Application Engagement อยู่เป็นประจำ โดยอาจประเมินได้ว่าประมาณ 80–90% ของ Engagement มีความเกี่ยวข้องกับ Web Application ไม่ทางตรงก็ทางอ้อม เช่น Mobile Application และ Thick-client Application ที่สื่อสารกับ Backend ผ่าน HTTP/HTTPS รวมถึง REST API, GraphQL API และ Web Services ต่าง ๆ\n\nแม้ปัจจุบันจะมีการนำ AI เข้ามาช่วยในการทดสอบเจาะระบบมากขึ้น แต่การมี Knowledge Base ที่รวบรวม Test Case และเทคนิคการทดสอบไว้อย่างเป็นระบบยังคงมีความสำคัญ โดยสามารถใช้เป็น Reference สำหรับ Manual Testing ในกรณีที่ AI ไม่สามารถใช้งานได้ ใช้ตรวจสอบและ Verify ผลลัพธ์จาก AI รวมถึงตรวจสอบ Test Coverage ว่าการทดสอบครอบคลุม Attack Surface และ Vulnerability ที่เกี่ยวข้องแล้วหรือไม่\n\nGuide ฉบับนี้จึงจัดทำขึ้นเพื่อรวบรวม Methodology, Testing Procedures, Attack Techniques, Payloads, Verification Methods และ Remediation Guidelines โดยออกแบบให้สามารถนำไปใช้ได้ทั้งในการทำ Manual Penetration Testing และต่อยอดเป็น Knowledge Base สำหรับ AI-Assisted Penetration Testing ในอนาคต\n\nTest Case ภายใน Guide ฉบับนี้จะอ้างอิงแนวทางและมาตรฐานจาก OWASP Top 10 และ OWASP Web Security Testing Guide (WSTG) เป็นหลัก โดยนำมาผนวกรวมกับประสบการณ์และเทคนิคจากการปฏิบัติงานจริงของผู้ทดสอบระบบ เพื่อให้ครอบคลุมทั้งกรณีการทดสอบตามมาตรฐานและสถานการณ์เฉพาะที่อาจพบได้ในการทำ Penetration Testing จริง โดยแต่ละ Test Case จะถูกออกแบบให้สามารถนำไปปฏิบัติ ตรวจสอบ และทำซ้ำได้อย่างเป็นระบบ",
       "categories": [
         {
-          "id": "cat-web-auth",
-          "code": "AUTH",
-          "name": "Authentication Testing",
-          "description": "Test cases covering credential handling, login flows, account lockout, and session establishment. test",
+          "id": "5ceef0b3-27cd-413e-bdc3-641e196366fe",
+          "code": "INFO",
+          "name": "Information Gathering",
+          "description": "ไม่ว่าจะเป็น Penetration Testing Engagement รูปแบบใด การรวบรวมข้อมูล (Information Gathering) และการทำ Reconnaissance ถือเป็นขั้นตอนพื้นฐานที่มีความสำคัญอย่างมาก เนื่องจากการทำความเข้าใจเป้าหมายก่อนเริ่มการทดสอบจะช่วยให้ผู้ทดสอบมองเห็นภาพรวมของระบบได้ชัดเจนยิ่งขึ้น ยิ่งเรารู้จักเป้าหมายมากเท่าไหร่ ไม่ว่าจะเป็น Technology Stack, Application Architecture, Business Logic, User Workflow หรือ Attack Surface ก็ยิ่งช่วยให้สามารถระบุจุดที่น่าสนใจและตั้งสมมติฐานสำหรับการค้นหาช่องโหว่ได้อย่างมีประสิทธิภาพมากขึ้น\n\nอย่างไรก็ตาม Information Gathering ไม่ได้จำกัดอยู่เพียงการใช้ Automated Tools หรือ AI เพื่อรวบรวมข้อมูลเท่านั้น แต่ยังต้องอาศัยการวิเคราะห์ การเชื่อมโยงข้อมูล และความคิดสร้างสรรค์ของผู้ทดสอบ (Human Intuition) เพื่อค้นหาความสัมพันธ์หรือความผิดปกติที่เครื่องมืออัตโนมัติอาจมองข้าม โดยสามารถนำข้อมูลที่รวบรวมได้มาต่อยอดร่วมกับ AI เพื่อสร้างสมมติฐานใหม่ วางแผนการทดสอบ และค้นหา Attack Scenario ที่มีความซับซ้อนมากขึ้น\n\nเป้าหมายของ Category นี้คือการทำความเข้าใจระบบให้ได้มากที่สุดก่อนเข้าสู่ขั้นตอน Vulnerability Assessment โดยครอบคลุมตั้งแต่การสำรวจ Application, การระบุ Technologies ที่ใช้งาน, การค้นหา Entry Points, การทำความเข้าใจ Application Workflow ไปจนถึงการวิเคราะห์ Attack Surface ทั้งนี้ การรวบรวมข้อมูลและทดสอบทั้งหมดต้องอยู่ภายใต้ขอบเขต (Scope) และเงื่อนไขที่ได้รับอนุญาตจาก Engagement เท่านั้น",
           "cases": [
             {
-              "id": "tc-web-auth-1",
+              "id": "8aced7ff-832c-4083-a54a-16f1c5368a42",
               "number": 1,
-              "title": "Testing for Default Credentials",
-              "testObjectives": "- Determine whether the application ships with or accepts **default, well-known, or blank credentials** for any account.\n- Identify accounts that use predictable usernames (for example `admin`, `administrator`, `root`, `test`).\n- Confirm whether the credentials grant access to privileged functionality.",
-              "howToTest": "1. Fingerprint the technology stack (response headers, error pages, framework fingerprints) and note the product name and version.\n2. Identify the login surface: main login form, admin panels, API endpoints, vendor consoles, and management interfaces.\n3. Try a short list of product-specific defaults — **at most 10 attempts per service** to stay below lockout thresholds. For example:\n\n   | Product | Username | Password |\n   |---|---|---|\n   | Apache Tomcat Manager | `tomcat` | `tomcat` |\n   | Jenkins | `admin` | `admin` |\n   | Edge router / appliance | `admin` | `admin` |\n\n4. Confirm any hit by logging in and locating a privileged function (admin page, user management, configuration).\n5. Record the account, the exact request/response, and the privilege level obtained.\n\n> **Rules of engagement:** stop at the first confirmed hit, do not change the password, and never use the account to enumerate other systems.",
+              "title": "Conduct Search Engine Discovery Reconnaissance for Information Leakage",
+              "testObjectives": "วัตถุประสงค์ของ Test Case นี้คือการค้นหาและรวบรวมข้อมูลที่อาจรั่วไหลหรือถูกเปิดเผยต่อสาธารณะ (Publicly Exposed Information) ซึ่งมีความเกี่ยวข้องกับเป้าหมายและสามารถนำมาใช้ประโยชน์ในการทดสอบเจาะระบบ (Penetration Testing) ได้ โดยสามารถประยุกต์ใช้ได้ทั้งการทดสอบแบบ Black-box และ Grey-box\n\nผู้ทดสอบควรมีแนวคิดในการค้นหาข้อมูลนอกเหนือจาก Domain หลักของเป้าหมาย (Think Beyond the Target Domain) ไม่ควรจำกัดขอบเขตการค้นหาอยู่เฉพาะเว็บไซต์หรือ Subdomain ที่ได้รับมอบหมายเท่านั้น เนื่องจากข้อมูลสำคัญอาจถูกเปิดเผยผ่านบริการภายนอก เว็บไซต์ของ Partner ผู้ให้บริการ Third-party, Public Repository หรือแหล่งข้อมูลสาธารณะอื่น ๆ ซึ่งเป็นจุดที่ผู้ทดสอบมักมองข้าม\n\nนอกจากนี้ ควรให้ความสำคัญกับข้อมูลที่เคยถูกเปิดเผยในอดีต แม้ว่าข้อมูลดังกล่าวจะถูกนำออกจากระบบปัจจุบันแล้วก็ตาม เนื่องจากอาจยังคงหลงเหลืออยู่ใน Search Engine Cache, Internet Archive, Source Code History หรือบริการจัดเก็บข้อมูลสาธารณะอื่น ๆ",
+              "howToTest": "## Search Engine Dorking\n- การค้นหาผ่าน Search Engine เช่น Google, Bing, DuckDuckGo, Baidu หรือ Search Engine อื่น ๆ อาจทำให้พบข้อมูลสำคัญที่เป็นประโยชน์ต่อการทดสอบ เช่น Credentials ที่รั่วไหล ข้อมูลส่วนบุคคล เอกสารภายใน ข้อมูลโครงสร้างระบบ ชื่อ Server ชื่อ Framework หรือรายละเอียดทางเทคนิคอื่น ๆ ของเป้าหมาย\n\n- Search Engine แต่ละแห่งมี Syntax และความสามารถในการค้นหาที่แตกต่างกัน ผู้ทดสอบควรศึกษา Advanced Search Operators หรือ Search Dorks เพื่อเพิ่มประสิทธิภาพในการค้นหา เช่น `site:example.com` สำหรับจำกัดผลการค้นหาภายใน Domain และ `inurl:admin` สำหรับค้นหา URL ที่มีคำว่า admin\n\n- ควรค้นหาข้อมูลโดยใช้ Keyword หลายรูปแบบ เช่น ชื่อบริษัท ชื่อผลิตภัณฑ์ ชื่อระบบ ชื่อ Domain, Email Domain และชื่อบุคลากรที่เกี่ยวข้อง\n\n- ทดลองค้นหาไฟล์ที่อาจเปิดเผยข้อมูลสำคัญ เช่น PDF, DOCX, XLSX, CSV, LOG, XML, JSON และไฟล์ Configuration ที่อาจถูก Index โดย Search Engine\n    \n- ตัวอย่าง Search Operators ที่สามารถนำมาประยุกต์ใช้:\n    \n|Search Operator|วัตถุประสงค์|\n|---|---|\n|`site:example.com`|ค้นหาข้อมูลภายใน Domain|\n|`site:example.com filetype:pdf`|ค้นหาเอกสาร PDF|\n|`site:example.com inurl:admin`|ค้นหา URL ที่มีคำว่า admin|\n|`site:example.com intitle:index.of`|ค้นหา Directory Listing ที่ถูก Index|\n|`site:example.com ext:log`|ค้นหาไฟล์ Log|\n|`\"@example.com\"`|ค้นหาข้อมูลที่มี Email Domain ของเป้าหมาย|\n|`\"example.com\" \"password\"`|ค้นหาข้อมูลที่อาจเกี่ยวข้องกับ Credentials|\n|`\"example.com\" \"confidential\"`|ค้นหาเอกสารที่อาจมีข้อมูลภายใน|\n\n- Search Engine แต่ละแห่งอาจให้ผลลัพธ์ไม่เหมือนกัน ผู้ทดสอบจึงควรตรวจสอบจากหลายแหล่งเพื่อเพิ่มโอกาสในการค้นพบข้อมูล และทำ Cross-Check เพื่อยืนยันความถูกต้องของข้อมูล\n \n## Public Repository and Source Code Exposure\n- แพลตฟอร์มสำหรับจัดเก็บ Source Code และไฟล์โครงการ เช่น GitHub, GitLab และ Bitbucket เป็นแหล่งข้อมูลสำคัญ หากผู้พัฒนาหรือผู้ดูแลระบบเผลอเปิดเผย Repository ที่ควรเป็น Private หรือเผยแพร่ข้อมูลสำคัญลงใน Repository สาธารณะ\n    \n- ผู้ทดสอบควรค้นหา Repository ที่เกี่ยวข้องกับเป้าหมาย รวมถึงตรวจสอบ Source Code, Configuration Files, Commit History, Branches, Tags, Issues และไฟล์อื่น ๆ ที่อาจเปิดเผยข้อมูลสำคัญ\n    \n- สิ่งที่ควรให้ความสนใจ ได้แก่:\n    - API Keys และ Access Tokens\n    - Database Credentials\n    - Internal URLs และ IP Addresses\n    - Cloud Storage Configuration\n    - Database Connection Strings\n    - Private Keys และ Certificates\n    - Environment Variables\n    - Internal Documentation\n        \n- ควรตรวจสอบทั้ง Repository ปัจจุบันและประวัติการเปลี่ยนแปลง เนื่องจากข้อมูลที่ถูกลบออกจาก Source Code ปัจจุบันอาจยังคงปรากฏอยู่ใน Commit History\n    \n- นอกจาก Repository หลักแล้ว ควรตรวจสอบ Forked Repositories, Developer Accounts และ Public Gists ที่อาจมีความเกี่ยวข้องกับเป้าหมายด้วย\n\n## Internet Archive and Historical Data\n\n- Internet Archive เป็นองค์กรไม่แสวงหาผลกำไรที่ให้บริการจัดเก็บและอนุรักษ์ข้อมูลดิจิทัล โดยบริการที่มีประโยชน์ต่อการทดสอบคือ **Wayback Machine** ซึ่งทำหน้าที่บันทึกสำเนาของเว็บไซต์ในช่วงเวลาต่าง ๆ ทำให้สามารถตรวจสอบเว็บไซต์เวอร์ชันเก่าหรือข้อมูลที่เคยเปิดเผยต่อสาธารณะในอดีตได้\n    \n- ผู้ทดสอบสามารถใช้ Wayback Machine ตรวจสอบหน้าเว็บไซต์เก่า URL ที่เคยมีอยู่ ไฟล์ JavaScript เอกสาร หรือข้อมูลอื่น ๆ ที่อาจถูกนำออกจากเว็บไซต์ปัจจุบันแล้ว\n    \n- ข้อมูลในอดีตอาจช่วยให้ค้นพบ:\n    - API Endpoints ที่เลิกใช้งานแล้ว\n    - ชื่อ Subdomain เดิม\n    - Legacy Application\n    - Technology Stack เวอร์ชันเก่า\n    - เอกสารหรือข้อมูลที่ถูกนำออกจากเว็บไซต์\n    - ข้อมูลเกี่ยวกับ Application Workflow ในอดีต\n        \n- ควรเปรียบเทียบข้อมูลระหว่างเว็บไซต์ปัจจุบันและ Historical Snapshot เพื่อค้นหาความเปลี่ยนแปลงที่อาจมีความสำคัญต่อการทดสอบ\n\n## Public Websites and Third-party Sources\n\n- เว็บไซต์สาธารณะอื่น ๆ ที่มีความเกี่ยวข้องกับเป้าหมายสามารถเป็นแหล่งข้อมูลสำคัญได้เช่นกัน เช่น เว็บไซต์ของ Partner, Vendor, ผู้ให้บริการภายนอก หรือองค์กรที่มีความสัมพันธ์ทางธุรกิจกับเป้าหมาย เนื่องจากอาจมีการเปิดเผยข้อมูลทางเทคนิคหรือข้อมูลภายในผ่านเว็บไซต์เหล่านั้น\n    \n- แพลตฟอร์มอย่าง LinkedIn หรือเว็บไซต์ประกาศรับสมัครงาน อาจเปิดเผยข้อมูลเกี่ยวกับ Technology Stack, Programming Languages, Frameworks, Cloud Providers, Software ที่ใช้งาน หรือโครงสร้างทีม IT ของเป้าหมายผ่านรายละเอียดคุณสมบัติของตำแหน่งงาน\n    \n- เว็บไซต์ข่าว บทความทางเทคนิค เอกสารประกอบผลิตภัณฑ์ กรณีศึกษา (Case Studies) และเอกสารจาก Partner อาจเปิดเผยชื่อระบบ โครงสร้าง Infrastructure หรือรายละเอียดการเชื่อมต่อระหว่างระบบที่เป็นประโยชน์ต่อการทดสอบ\n    \n- ควรตรวจสอบ Public Documentation, Technical Blog, Developer Portal และ Release Notes ซึ่งอาจเปิดเผยรายละเอียดของ API, Application Architecture หรือ Software Version ที่ใช้งาน\n    \n- ผู้ทดสอบควรพิจารณาความสัมพันธ์ระหว่างข้อมูลที่ค้นพบกับเป้าหมายอยู่เสมอ แม้ข้อมูลดังกล่าวจะไม่ได้อยู่ภายใต้ Domain หรือ Infrastructure ของเป้าหมายโดยตรงก็ตาม\n    \n## Certificate Transparency Logs\n\n- Certificate Transparency (CT) เป็นกลไกที่เปิดให้ตรวจสอบข้อมูล Certificate ที่ถูกออกให้กับ Domain ต่าง ๆ ผ่าน Public Logs\n    \n- ผู้ทดสอบสามารถใช้ CT Logs เพื่อค้นหา Subdomain หรือ Hostname ที่อาจไม่ปรากฏอยู่ในเว็บไซต์หลักหรือ DNS Records ที่ค้นพบในขั้นตอนแรก\n    \n- ข้อมูลที่ค้นพบอาจช่วยให้ระบุ Development, Staging, Testing หรือ Legacy Environments ที่เคยมีการออก SSL/TLS Certificate\n        \n- ควรนำ Hostname ที่ค้นพบไปตรวจสอบความสัมพันธ์กับ Scope และสถานะการให้บริการก่อนดำเนินการทดสอบเพิ่มเติม\n    \n\n## DNS and Public Infrastructure Information\n\n- การค้นหาข้อมูล DNS จากแหล่งข้อมูลสาธารณะสามารถช่วยให้เข้าใจโครงสร้าง Infrastructure และบริการที่เกี่ยวข้องกับเป้าหมายได้มากขึ้น\n    \n- ควรตรวจสอบข้อมูลประเภท A, AAAA, CNAME, MX, NS, TXT และ SOA Records เพื่อค้นหาข้อมูลเกี่ยวกับ Hostname, Mail Infrastructure, DNS Providers และ Third-party Services\n    \n- แหล่งข้อมูลที่สามารถนำมาใช้ประกอบการค้นหา:\n    - DNSdumpster\n    - SecurityTrails\n    - ViewDNS.info\n    - HackerTarget\n        \n- ควรให้ความสนใจกับ Subdomain ที่อาจบ่งบอกถึงระบบเฉพาะ เช่น `dev`, `staging`, `test`, `uat`, `admin`, `api` หรือ `vpn`\n    \n- ข้อมูล DNS ที่พบควรนำมา Correlate กับ Certificate Transparency Logs, Search Engine Results และ Historical Data เพื่อเพิ่มความแม่นยำในการระบุ Attack Surface\n    \n\n## Public Cloud and Storage Exposure\n\n- องค์กรจำนวนมากมีการใช้ Cloud Services สำหรับจัดเก็บข้อมูลและให้บริการ Application ซึ่งบางครั้งอาจมีการตั้งค่าการเข้าถึงผิดพลาดจนทำให้ข้อมูลบางส่วนถูกเปิดเผยต่อสาธารณะ\n    \n- ผู้ทดสอบควรค้นหาข้อมูลที่เกี่ยวข้องกับ Cloud Services เช่น AWS S3, Azure Blob Storage, Google Cloud Storage และบริการ Object Storage อื่น ๆ ผ่านข้อมูลที่ปรากฏใน Public Repository, Search Engine หรือเอกสารสาธารณะ\n    \n- สิ่งที่ควรตรวจสอบ ได้แก่:\n    \n    - ชื่อ Bucket หรือ Storage Container ที่เปิดเผยต่อสาธารณะ\n    - Publicly Accessible Files\n    - Backup Files\n    - Application Configuration\n    - Publicly Exposed Documentation\n    - ข้อมูลที่อาจมี Sensitive Information\n        \n- การตรวจสอบการเข้าถึง Cloud Storage หรือทรัพยากรภายนอกต้องอยู่ภายใต้ Scope และได้รับอนุญาตอย่างชัดเจน โดยไม่พยายามเข้าถึงข้อมูลที่ไม่ได้รับอนุญาต\n    \n## Metadata Analysis\n\n- เอกสารและไฟล์ที่เผยแพร่บนเว็บไซต์สาธารณะอาจมี Metadata ที่เปิดเผยข้อมูลเพิ่มเติมเกี่ยวกับระบบหรือผู้จัดทำเอกสาร\n    \n- ตัวอย่างข้อมูลที่อาจพบ ได้แก่:\n    - Username และ Author Name\n    - Internal File Paths \n    - Software Version\n    - Document Creation Software\n    - Organization Information\n    - Internal Hostname\n    - GPS Coordinates ในไฟล์ที่เกี่ยวข้อง\n        \n- ควรตรวจสอบ Metadata จากไฟล์ประเภท PDF, DOCX, XLSX, PPTX และรูปภาพที่เกี่ยวข้องกับเป้าหมาย\n    \n- เครื่องมือที่สามารถใช้ได้:\n    - ExifTool\n    - FOCA\n    - Metagoofil\n        \n- ข้อมูลที่ได้อาจนำไปใช้ประกอบการทำความเข้าใจ Naming Convention, Technology Stack และโครงสร้างการทำงานภายในองค์กรได้ ตัวอย่างเช่น เราอาจจะพบ Version ของโปรแกรมที่ใช้ในการสร้างไฟล์ Excel ที่มีเวอร์ชันเก่าและล้าสมัย เราอาจจะสำรวจเพิ่มเติมว่าตัวเว็บรองรับการ Upload และ Process ไฟล์ Excel หรือไม่\n    \n## Public Security Intelligence and Data Breach Sources\n\n- ควรตรวจสอบแหล่งข้อมูลด้าน Cyber Threat Intelligence และ Public Data Breach ที่อาจมีข้อมูลเกี่ยวข้องกับเป้าหมาย เช่น Email Addresses, Leaked Credentials หรือข้อมูลบัญชีผู้ใช้งานที่เคยถูกเปิดเผย\n    \n- ตัวอย่างแหล่งข้อมูล:\n    \n    - Have I Been Pwned\n    - Intelligence X\n    - VirusTotal \n    - Public Security Advisories\n    - Public CVE Databases\n        \n- ควรให้ความสำคัญกับข้อมูล Credentials ที่อาจเกี่ยวข้องกับ Domain ขององค์กร แต่ต้องไม่ทดลองนำ Credentials ที่ค้นพบไป Login หรือเข้าถึงระบบโดยไม่ได้รับอนุญาต\n    \n- ควรตรวจสอบความน่าเชื่อถือและความใหม่ของข้อมูล เนื่องจากข้อมูลที่ปรากฏในแหล่งข้อมูลสาธารณะอาจล้าสมัยหรือไม่เกี่ยวข้องกับระบบปัจจุบันแล้ว\n    \n## Remarks\n\n- ข้อมูลที่ค้นพบจาก Public Sources ไม่ได้หมายความว่าข้อมูลดังกล่าวเป็นช่องโหว่เสมอไป ผู้ทดสอบต้องตรวจสอบความถูกต้อง ความเกี่ยวข้อง และผลกระทบก่อนสรุปผล\n    \n- ควรบันทึก Source URL, วันที่ค้นพบ และหลักฐานประกอบทุกครั้ง เพื่อให้สามารถตรวจสอบย้อนกลับได้\n    \n- ควรแยกข้อมูลที่อยู่ภายใน Scope และ Out of Scope ให้ชัดเจน โดยเฉพาะกรณีที่พบ Third-party Infrastructure หรือบริการที่เกี่ยวข้องกับเป้าหมาย\n    \n- การค้นพบข้อมูลที่เปิดเผยต่อสาธารณะไม่ถือเป็นการอนุญาตให้เข้าถึง ทดสอบ หรือแก้ไขทรัพยากรดังกล่าวโดยอัตโนมัติ",
               "references": [
                 {
-                  "title": "WSTG-ATHN-02: Testing for Default Credentials",
-                  "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/04-Authentication_Testing/02-Testing_for_Default_Credentials",
-                  "author": "OWASP",
-                  "date": "2024-02"
+                  "title": "How To Use Google Advanced Search Operators?",
+                  "url": "https://www.techcompanynews.com/how-to-use-google-advanced-search-operators/",
+                  "author": "Editorial",
+                  "date": "9 August 2026"
                 },
                 {
-                  "title": "Password-based authentication",
-                  "url": "https://portswigger.net/web-security/authentication/password-based",
-                  "author": "PortSwigger",
-                  "date": "2024"
+                  "title": "Certificate Search",
+                  "url": "https://crt.sh/",
+                  "author": "Sectigo",
+                  "date": "2026"
+                },
+                {
+                  "title": "Conduct Search Engine Discovery Reconnaissance for Information Leakage",
+                  "url": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/01-Information_Gathering/01-Conduct_Search_Engine_Discovery_Reconnaissance_for_Information_Leakage/",
+                  "author": "OWASP",
+                  "date": "13 December 2026"
                 }
               ]
             },
             {
-              "id": "tc-web-auth-2",
+              "id": "d04a9f4f-5b21-47af-b7b7-cfb0c21b9d22",
               "number": 2,
-              "title": "Testing for Weak Account Lockout",
-              "testObjectives": "- Determine whether repeated failed logins trigger a lockout, throttle, or CAPTCHA.\n- Identify whether the lockout applies per account, per IP address, or per session.\n- Check whether the lockout can be bypassed or whether it enables a denial-of-service against valid users.",
-              "howToTest": "1. Establish a baseline: make one failed login and record the response and status code.\n2. Send a **bounded** series of failed attempts against a single test account — 8 attempts is usually enough to observe the policy without locking a real user out:\n\n   ```bash\n   for i in $(seq 1 8); do\n     curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST \"$TARGET/login\" \\\n       -d \"username=lockout-test@example.com&password=wrong$i\"\n   done\n   ```\n\n3. Observe whether responses change (status code, message, delay, CAPTCHA, lockout notice).\n4. Verify whether a **valid** password for the test account is now rejected, and whether the lockout expires.\n5. Check for bypasses: a different `X-Forwarded-For` header, a new session cookie, case changes in the username, or the mobile API endpoint.\n6. Record the number of attempts to lockout, scope, expiry, and any bypass tested.",
-              "references": [
-                {
-                  "title": "WSTG-ATHN-03: Testing for Weak Lock Out Mechanism",
-                  "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/04-Authentication_Testing/03-Testing_for_Weak_Lock_Out_Mechanism",
-                  "author": "OWASP",
-                  "date": "2024-02"
-                }
-              ]
+              "title": "Fingerprint Web Server",
+              "testObjectives": "วัตถุประสงค์ของ Test Case นี้คือการค้นหาร่องรอยและระบุ Web Server ที่ใช้งานอยู่เบื้องหลัง Web Application รวมถึงข้อมูลเกี่ยวกับผลิตภัณฑ์และเวอร์ชันที่อาจถูกเปิดเผยผ่าน HTTP Response, Server Behavior และองค์ประกอบอื่น ๆ ที่เกี่ยวข้อง เช่น Apache, Nginx, Microsoft IIS, LiteSpeed, Lighttpd และ Caddy\n\nข้อมูลที่ค้นพบสามารถนำมาใช้ประกอบการวิเคราะห์และประเมินความเสี่ยง รวมถึงช่วยกำหนดแนวทางการทดสอบให้มีความเฉพาะเจาะจงมากขึ้น เช่น การตรวจสอบ Server Version Disclosure, การค้นหา CVE (Common Vulnerabilities and Exposures) ที่เกี่ยวข้อง หรือการตรวจสอบ Configuration ที่อาจมีความเสี่ยง\n\nทั้งนี้ ผู้ทดสอบไม่ควรอาศัยข้อมูลจากแหล่งใดแหล่งหนึ่งเพียงอย่างเดียว แต่ควรรวบรวมหลักฐานจากหลายองค์ประกอบและตรวจสอบความสอดคล้องกัน เพื่อเพิ่มความแม่นยำในการระบุ Web Server โดยต้องคำนึงถึง Reverse Proxy หรือ Infrastructure ที่อาจอยู่ระหว่างผู้ทดสอบกับ Web Server จริงด้วย",
+              "howToTest": "## HTTP Response Header\n\n- ตรวจสอบ HTTP Response Header ที่อาจเปิดเผยชื่อผลิตภัณฑ์และเวอร์ชันของ Software ที่ใช้งาน เช่น\n  - `Server` — อาจเปิดเผยชื่อและเวอร์ชันของ Web Server เช่น Apache, Nginx, Microsoft-IIS หรือ LiteSpeed\n  - `Via` — อาจเปิดเผยข้อมูลเกี่ยวกับ Proxy หรือ Gateway ที่อยู่ระหว่างทาง\n  - `X-Varnish` — อาจบ่งชี้ว่ามีการใช้งาน Varnish Cache\n  - `X-Cache` — อาจบ่งชี้ถึง Cache Layer ที่เกี่ยวข้องกับการให้บริการ Web Content\n  - `X-Served-By` — อาจเปิดเผยข้อมูลเกี่ยวกับ Server หรือ Cache Node\n\n- นอกจาก Header ที่เปิดเผยชื่อผลิตภัณฑ์โดยตรงแล้ว ยังมี Header บางประเภทที่สามารถใช้เป็นเบาะแสในการระบุ Web Server หรือองค์ประกอบที่เกี่ยวข้องได้ แม้จะไม่ได้ระบุชื่อ Software อย่างชัดเจน\n\n- ลำดับการเรียงตัวของ HTTP Response Header (Header Ordering) อาจช่วยเป็นเบาะแสในการระบุ Web Server ได้ เนื่องจาก Software แต่ละประเภทอาจมีรูปแบบการจัดเรียง Header แตกต่างกัน อย่างไรก็ตาม ไม่ควรใช้เป็นหลักฐานยืนยันเพียงอย่างเดียว เนื่องจาก Reverse Proxy หรือ Middleware อาจเปลี่ยนแปลงลำดับดังกล่าวได้\n\n- ควรตรวจสอบ Header จากหลาย Endpoint เนื่องจากแต่ละ Application หรือ Backend Service อาจมีการตั้งค่าแตกต่างกัน\n\nตัวอย่าง HTTP Response Header ของ Apache:\n\n```http\nHTTP/1.1 200 OK\nDate: Thu, 05 Sep 2019 17:42:39 GMT\nServer: Apache/2.4.41 (Unix)\nLast-Modified: Thu, 05 Sep 2019 17:40:42 GMT\nETag: \"75-591d1d21b6167\"\nAccept-Ranges: bytes\nContent-Length: 117\nConnection: close\nContent-Type: text/html\n```\n\nตัวอย่าง HTTP Response Header ของ Nginx:\n\n```http\nHTTP/1.1 200 OK\nServer: nginx/1.24.0\nDate: Thu, 05 Sep 2019 17:42:39 GMT\nContent-Type: text/html\nContent-Length: 117\nLast-Modified: Thu, 05 Sep 2019 17:40:42 GMT\nConnection: keep-alive\nETag: \"64f76bda-75\"\nAccept-Ranges: bytes\n```\n\nตัวอย่าง HTTP Response Header ของ Lighttpd:\n\n```http\nHTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 117\nDate: Thu, 05 Sep 2019 17:42:39 GMT\nServer: lighttpd/1.4.76\nLast-Modified: Thu, 05 Sep 2019 17:40:42 GMT\nETag: \"64f76bda-75\"\n```\n\n**ETag Fingerprinting**\n\n- ETag สามารถใช้เป็นเบาะแสในการระบุ Web Server ได้ โดยรูปแบบการสร้าง ETag อาจแตกต่างกันตาม Software และ Configuration ที่ใช้งาน\n\n- ตัวอย่างรูปแบบที่อาจพบ:\n  - **Apache:** อาจพบ ETag ที่ประกอบด้วยข้อมูล Inode, File Size และ Modification Time ขึ้นอยู่กับ Configuration\n  - **Nginx:** โดยทั่วไปอาจพบ ETag ที่ประกอบด้วย Modification Time และ File Size ในรูปแบบ Hexadecimal\n\n- ทั้งนี้ ETag ไม่ใช่หลักฐานยืนยันชนิดของ Web Server โดยตรง เนื่องจากสามารถถูกกำหนดหรือเปลี่ยนแปลงโดย Application และ Proxy ได้\n\n## Session Cookie and Cookie Fingerprinting\n\n- ตรวจสอบชื่อ Cookie ที่ระบบส่งกลับมา เนื่องจาก Web Server บางประเภทหรือ Module ที่เกี่ยวข้องอาจมีรูปแบบการตั้งชื่อ Cookie ที่สามารถนำมาใช้เป็นเบาะแสในการระบุ Software ได้\n\n- ตัวอย่าง Cookie ที่อาจพบ:\n\n| Cookie Name | Technology ที่เกี่ยวข้อง |\n|---|---|\n| `ASP.NET_SessionId` | Microsoft ASP.NET / IIS Environment |\n| `JSESSIONID` | Java Servlet Container เช่น Apache Tomcat |\n| `PHPSESSID` | PHP Session |\n| `CFID`, `CFTOKEN` | Adobe ColdFusion |\n| `BIGipServer` | F5 BIG-IP Load Balancer |\n| `ARRAffinity` | Microsoft IIS Application Request Routing / Azure App Service |\n\n- ควรตรวจสอบ Cookie อื่น ๆ นอกเหนือจาก Session Cookie ด้วย เนื่องจากบางระบบอาจใช้ Cookie สำหรับระบุ Load Balancer, Application Gateway หรือ Infrastructure ที่เกี่ยวข้อง\n\n- ชื่อ Cookie เป็นเพียงเบาะแสเบื้องต้น เนื่องจากสามารถเปลี่ยนชื่อหรือกำหนดเองได้โดยผู้พัฒนา และบาง Cookie อาจถูกสร้างโดย Application แทนที่จะเป็น Web Server โดยตรง\n\n## Error Handling and Response Behavior\n\nการทดสอบโดยทำให้ระบบเกิด Error ในรูปแบบต่าง ๆ อาจช่วยเปิดเผยข้อมูลเกี่ยวกับ Web Server, Operating System, File System หรือ Configuration ที่ใช้งานอยู่ได้\n\nผู้ทดสอบควรสังเกตทั้ง HTTP Status Code, Response Header, Response Body และรูปแบบของ Error Message ที่ได้รับ เนื่องจากแต่ละ Web Server อาจมีพฤติกรรมตอบสนองแตกต่างกัน\n\nตัวอย่างหน้า Default Error Page ที่ควรรู้จักสามารถดูได้ที่ [Default 404 Pages - 0xdf](https://0xdf.gitlab.io/cheatsheets/404)\n\n### HTTP Method Testing\n\nทดลองส่ง HTTP Method ที่อาจไม่ได้รับอนุญาตหรือไม่ได้ใช้งานตามปกติ เช่น\n\n- `TRACE`\n- `TRACK`\n- `DEBUG`\n- `CONNECT`\n- `OPTIONS`\n\nรวมถึงทดลองส่ง Method ที่ไม่มีอยู่จริง เช่น `G2ET` หรือ `PPOST` เพื่อสังเกตการตอบสนองของ Web Server\n\nตัวอย่างเช่น Microsoft IIS อาจมีพฤติกรรมตอบสนองต่อ `TRACK` แตกต่างจาก Apache หรือ Nginx ทั้งนี้ `DEBUG` ไม่ใช่ HTTP Method มาตรฐาน และพฤติกรรมขึ้นอยู่กับการติดตั้งหรือ Configuration ของแต่ละระบบ\n\n### HTTP Status Code and Error Message\n\nทดลองเข้าถึง Path ที่มีลักษณะแตกต่างกัน เพื่อสังเกต Error Message และพฤติกรรมของระบบ เช่น\n\n- **404 Not Found:** เข้าถึง Path ที่ไม่มีอยู่จริง เพื่อตรวจสอบรูปแบบ Error Page และข้อมูลที่ระบบเปิดเผย\n- **403 Forbidden:** เข้าถึง Path ที่มีอยู่จริงแต่ไม่ได้รับอนุญาต หรือ Path ที่ต้องผ่าน Authentication ก่อน\n- **405 Method Not Allowed:** ส่ง HTTP Method ที่ไม่รองรับกับ Resource ดังกล่าว\n- **500 Internal Server Error:** ทดลอง Request ที่อาจทำให้ Application เกิดข้อผิดพลาด เพื่อสังเกตว่ามีการเปิดเผย Stack Trace หรือรายละเอียดภายในหรือไม่\n- **Missing Trailing Slash:** ทดลองเข้าถึง Path โดยไม่ใส่ Slash ต่อท้าย เช่น `/admin` แทน `/admin/` เพื่อสังเกตการ Redirect หรือ Error ที่เกิดขึ้น\n\n### Static File and Directory Behavior\n\nทดลองเข้าถึง Static File และ Directory ในรูปแบบต่าง ๆ เพื่อสังเกตพฤติกรรมของ Web Server เช่น\n\n- เข้าถึงไฟล์โดยตรง เช่น `/js/something.js`\n- ทดลองเข้าถึง Directory แทนไฟล์ เช่น `/js/`\n- ทดลองเข้าถึง Directory ที่ไม่มี Index File\n- ตรวจสอบว่าระบบเปิดเผย Directory Listing หรือไม่\n- สังเกตรูปแบบ Error Page ที่เกิดขึ้นจากการเข้าถึง Resource ดังกล่าว\n\nพฤติกรรมที่แตกต่างกันอาจช่วยระบุ Web Server, Directory Handling Configuration หรือกลไกการจัดการ Static Files ของระบบได้\n\n### Special Character and Malformed Path\n\nทดลองใช้อักขระพิเศษหรือ Path ที่มีรูปแบบผิดปกติ เพื่อสังเกตการตอบสนองของ Web Server เช่น\n\n- `/%`\n- `/*`\n- `/]`\n- `/>`\n- `/../`\n- `/%2e%2e/`\n- `/%2f`\n- `/%5c`\n\nควรทดลองทั้งรูปแบบ URL Encoding และอักขระปกติ เนื่องจาก Web Server แต่ละประเภทอาจมีวิธีจัดการ Path ที่แตกต่างกัน\n\n### Operating System Specific Path\n\nทดลองเข้าถึง Path หรือชื่อ Resource ที่มีความเกี่ยวข้องกับ Operating System โดยเฉพาะ เพื่อใช้เป็นเบาะแสในการระบุระบบปฏิบัติการและ Web Server\n\nตัวอย่างเช่น Microsoft IIS มีข้อจำกัดเกี่ยวกับชื่อไฟล์ที่สงวนไว้ของ Windows เช่น\n\n- `/con`\n- `/prn`\n- `/aux`\n- `/nul`\n\nพฤติกรรมการตอบสนองต่อ Path เหล่านี้อาจแตกต่างจาก Web Server ที่ทำงานบน Linux หรือ Unix ทั้งนี้ต้องพิจารณา Version และ Configuration ของระบบด้วย\n\n## Default Files and Server-Specific Resources\n\n- ตรวจสอบไฟล์หรือ Resource ที่เป็นเอกลักษณ์ของ Web Server บางประเภท ซึ่งอาจช่วยระบุ Software หรือ Configuration ที่ใช้งานได้\n\n- ตัวอย่าง Resource ที่ควรตรวจสอบ:\n\n| Path / Resource | Web Server / Component ที่เกี่ยวข้อง |\n|---|---|\n| `/server-status` | Apache mod_status |\n| `/server-info` | Apache mod_info |\n| `/nginx_status` | Nginx Stub Status |\n| `/iisstart.htm` | Microsoft IIS Default Page |\n| `/welcome.png` | อาจเกี่ยวข้องกับ Apache Tomcat Default Installation |\n| `/icons/` | อาจพบใน Apache Directory Configuration |\n| `/cgi-bin/` | CGI-enabled Web Server |\n| `/50x.html` | อาจพบใน Nginx Default Error Page |\n| `/error/` | อาจพบใน Microsoft IIS Error Handling |\n\n- ตรวจสอบ Default Welcome Page หรือ Default Error Page ที่อาจยังคงถูกใช้งานอยู่\n\n- ตรวจสอบ Directory Listing และ Default Index File ที่อาจเปิดเผยข้อมูลเกี่ยวกับ Web Server\n\n- ควรเปรียบเทียบ Resource ที่ค้นพบกับ Documentation ของ Web Server แต่ละประเภทเพื่อยืนยันความเกี่ยวข้อง\n\n- ไม่ควรสรุปชนิดของ Web Server จาก Path เพียงอย่างเดียว เนื่องจากบาง Resource อาจถูกสร้างขึ้นเอง หรือถูกเปลี่ยนแปลงโดยผู้ดูแลระบบ\n\n## Direct IP Access and Virtual Host Fingerprinting\n\nในกรณีที่สามารถระบุ IP Address ของ Web Server หรือ Origin Server ได้ และยืนยันได้ว่าเป็น Infrastructure ของเป้าหมายโดยตรง ไม่ใช่ CDN หรือ Reverse Proxy ของผู้ให้บริการภายนอก ผู้ทดสอบอาจทดลองเข้าถึงระบบผ่าน IP Address โดยตรง\n\n- เปรียบเทียบ HTTP Response ระหว่างการเข้าถึงผ่าน Domain Name และ IP Address\n- ทดลองส่ง Request พร้อมกำหนด `Host` Header ให้ตรงกับ Domain ของเป้าหมาย\n- ตรวจสอบความแตกต่างของ Response Header, Error Page และ Redirect\n- สังเกตว่ามีการเปิดเผยข้อมูลเพิ่มเติมจากการเข้าถึง Web Server โดยตรงหรือไม่\n- ตรวจสอบ Default Virtual Host Response ซึ่งอาจเปิดเผยหน้า Default Site หรือข้อมูลของ Web Server\n- ในกรณีที่มีหลาย Subdomain ควรเปรียบเทียบ Response เพื่อดูว่ามีการใช้งาน Web Server ร่วมกันหรือไม่\n\nตัวอย่าง:\n\n```bash\ncurl -i http://192.0.2.10/\n\ncurl -i -H \"Host: example.com\" http://192.0.2.10/\n```\n\nหมายเหตุ: IP Address ที่ได้จาก DNS อาจเป็น CDN, WAF หรือ Load Balancer ไม่ใช่ Origin Server โดยตรง การทดสอบต้องตรวจสอบ Ownership และ Scope ก่อนเสมอ\n\n## Automated Web Server Fingerprinting\n\nสามารถใช้เครื่องมือ Automated Fingerprinting เพื่อช่วยรวบรวมข้อมูลและตรวจสอบ Web Server เบื้องต้น โดยควรใช้ผลลัพธ์จากเครื่องมือเป็นข้อมูลประกอบการวิเคราะห์ ไม่ใช่ข้อสรุปสุดท้าย\n\n**เครื่องมือที่แนะนำ**\n\n| Tool | Description |\n|---|---|\n| WhatWeb | ตรวจสอบ Web Server และ Web Technology |\n| Nmap | ตรวจสอบ Service และ Version Information |\n| httpx | ตรวจสอบ HTTP Response และ Server Header |\n| httprint | HTTP Server Fingerprinting |\n| Netcraft | ตรวจสอบข้อมูล Web Server และ Hosting Infrastructure |\n\nตัวอย่างการใช้งาน:\n\n**WhatWeb**\n\n```bash\nwhatweb https://example.com\n```\n\n**Nmap Service Detection**\n\n```bash\nnmap -sV -p 80,443 example.com\n```\n\n**httpx**\n\n```bash\nhttpx -u https://example.com -status-code -title -server -web-server\n```\n\n**httprint**\n\n```bash\nhttprint -h https://example.com -s signatures.txt\n```\n\n## Remarks\n\n- การระบุ Web Server จาก Fingerprinting เป็นการประเมินจากหลักฐานที่พบ ไม่ใช่การยืนยัน Version หรือ Configuration ที่ใช้งานจริงเสมอไป\n\n- ควรตรวจสอบข้อมูลจากหลายแหล่งและหลายเทคนิคประกอบกัน เช่น HTTP Header, Cookie, Error Response และ Server-specific Resources\n\n- ควรแยก Web Server ที่ตรวจพบจาก Reverse Proxy หรือ Infrastructure ชั้นหน้าออกจากกัน\n\n- การค้นพบ Software Version ที่เก่าไม่ได้หมายความว่าระบบมีช่องโหว่เสมอไป ควรตรวจสอบ Version, Patch Level, Configuration และเงื่อนไขของ CVE ที่เกี่ยวข้องเพิ่มเติม\n\n- Automated Fingerprinting อาจให้ผลลัพธ์ผิดพลาดได้ โดยเฉพาะกรณีที่มี Reverse Proxy หรือ Custom Configuration\n\n- ควรบันทึกหลักฐาน เช่น HTTP Request/Response, URL, Timestamp และผลลัพธ์จากเครื่องมือ เพื่อใช้ประกอบการวิเคราะห์และตรวจสอบย้อนหลัง\n\n- การทดสอบทั้งหมดต้องดำเนินการภายใน Scope และเงื่อนไขที่ได้รับอนุญาตจาก Engagement เท่านั้น",
+              "references": []
             }
           ]
         },
         {
-          "id": "cat-web-accs",
-          "code": "ACCS",
-          "name": "Access Control Testing",
-          "description": "Test cases for authorization boundaries: object-level, function-level, and horizontal/vertical privilege checks.",
-          "cases": [
-            {
-              "id": "tc-web-accs-1",
-              "number": 1,
-              "title": "Testing for Insecure Direct Object References (IDOR)",
-              "testObjectives": "- Determine whether the application authorizes access to objects based on a user-supplied identifier alone.\n- Identify endpoints where changing an identifier exposes another user's or tenant's data.\n- Distinguish a true IDOR from intentionally public identifiers.",
-              "howToTest": "1. Create two test accounts in the same tenant (user A and user B), and a second-tenant account if available.\n2. Capture authenticated requests as user A that reference an object by identifier, for example `GET /api/invoices/1042`, `GET /users/57/profile`, or `GET /files?id=9f2c…`.\n3. Replay each request as user B with the same identifier and note the status code and response body.\n4. Also test common identifier variations:\n   - numeric neighbours (`1041`, `1043`)\n   - UUID case/version changes\n   - alternative identifiers leaked in responses or error messages\n5. Compare responses byte-for-byte where possible; a `200 OK` returning user B's record indicates broken object-level authorization.\n6. Record the request pair (A vs B), the object owner, and the data exposed.\n\n> Prefer read-only checks. Do not modify or delete another user's objects.",
-              "references": [
-                {
-                  "title": "WSTG-AUTHZ-04: Testing for Insecure Direct Object References",
-                  "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/05-Authorization_Testing/04-Testing_for_Insecure_Direct_Object_References",
-                  "author": "OWASP",
-                  "date": "2024-02"
-                },
-                {
-                  "title": "IDOR — Access control vulnerabilities",
-                  "url": "https://portswigger.net/web-security/access-control/idor",
-                  "author": "PortSwigger",
-                  "date": "2024"
-                }
-              ]
-            }
-          ]
+          "id": "15743340-e45f-4e05-8ae3-09bb40c51486",
+          "code": "CFDM",
+          "name": "Configuration and Deployment Management",
+          "description": "",
+          "cases": []
         },
         {
-          "id": "cat-web-inj",
-          "code": "INJT",
-          "name": "Injection Testing",
-          "description": "Test cases for injection flaws, starting with SQL injection in authentication and lookup parameters.",
-          "cases": [
-            {
-              "id": "tc-web-inj-1",
-              "number": 1,
-              "title": "Testing for SQL Injection in Login Forms",
-              "testObjectives": "- Determine whether login or lookup parameters are concatenated into SQL queries without parameterization.\n- Identify error-based, boolean-based, and time-based behavior differences.\n- Confirm exploitable injection **without** extracting real user data.",
-              "howToTest": "1. Map the parameters that reach the database: login fields, search boxes, filter/sort parameters, and `id` values.\n2. Send single-quote probes and compare responses:\n\n   ```\n   username=alice'          → 500 / SQL error?\n   username=alice''         → normal 401?\n   username=alice' -- -     → login bypass?\n   ```\n\n3. Confirm boolean-based behavior by comparing a true condition against a false one and looking for consistent differences in status, body length, or timing.\n4. If no visible signal, use a bounded time-based check (for example `AND SLEEP(2)`) and confirm the delay repeats.\n5. Stop when the injection is confirmed. Do not dump data, enumerate tables, or write files.\n\n> Note the exact parameter, payload, and observed response for the report.",
-              "references": [
-                {
-                  "title": "WSTG-INPV-05: Testing for SQL Injection",
-                  "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/05-Testing_for_SQL_Injection",
-                  "author": "OWASP",
-                  "date": "2024-02"
-                },
-                {
-                  "title": "SQL injection — Web Security Academy",
-                  "url": "https://portswigger.net/web-security/sql-injection",
-                  "author": "PortSwigger",
-                  "date": "2024"
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eng-moba",
-      "code": "MOBA",
-      "name": "Mobile Application Penetration Testing",
-      "about": "## Purpose\n\nUse this engagement type for **Android and iOS application assessments** — white-box, grey-box, or black-box testing of the mobile client, its local storage, and its network communication.\n\n## What belongs here\n\n- Local data storage and keychain / keystore usage\n- Network communication, TLS configuration, and certificate pinning\n- Authentication, session, and platform-interaction issues\n- Reverse-engineering and tamper-detection checks\n\n## Scope notes\n\n- Use a dedicated test device or emulator that you are permitted to modify.\n- Prefer non-rooted instrumentation (for example a debuggable build) where possible; document when root/jailbreak is required.",
-      "categories": [
-        {
-          "id": "cat-moba-stor",
-          "code": "STOR",
-          "name": "Data Storage Testing",
-          "description": "Test cases for how the app stores data on the device: files, databases, preferences, and logs.",
-          "cases": [
-            {
-              "id": "tc-moba-stor-1",
-              "number": 1,
-              "title": "Testing for Sensitive Data in Local Storage (Android)",
-              "testObjectives": "- Determine whether the app writes sensitive data (tokens, credentials, PII) to world-readable or unprotected local storage.\n- Identify which storage locations contain sensitive values: shared preferences, SQLite databases, files, cache, and logs.\n- Confirm whether data remains after logout or is excluded from backup.",
-              "howToTest": "1. Install the app on a test device or emulator and drive it through login and the main flows.\n2. Inspect the app's private data directory:\n\n   ```bash\n   adb shell run-as <package> ls -laR /data/data/<package>\n   ```\n\n3. Search for secrets in shared preferences, databases, and logs:\n\n   ```bash\n   adb shell run-as <package> grep -rEi \"token|secret|password|api[_-]?key\" /data/data/<package>\n   adb logcat -d | grep -i <package>\n   ```\n\n4. Check `android:allowBackup` and `android:debuggable` in the manifest, and whether sensitive files are excluded from backup.\n5. Verify the data is removed or invalidated on logout.\n6. Record file paths, a redacted sample of the value, and the impact (for example: token usable after logout).",
-              "references": [
-                {
-                  "title": "OWASP Mobile Application Security Testing Guide (MASTG)",
-                  "url": "https://mas.owasp.org/MASTG/",
-                  "author": "OWASP",
-                  "date": "2024"
-                },
-                {
-                  "title": "OWASP Mobile Top 10",
-                  "url": "https://owasp.org/www-project-mobile-top-10/",
-                  "author": "OWASP",
-                  "date": "2024"
-                }
-              ]
-            }
-          ]
+          "id": "80e45538-19a5-4b99-8309-64323a1b380d",
+          "code": "IDEN",
+          "name": "Identity Management Testing",
+          "description": "",
+          "cases": []
         },
         {
-          "id": "cat-moba-netw",
-          "code": "NETW",
-          "name": "Network Communication Testing",
-          "description": "Test cases for transport security: TLS validation, certificate pinning, and cleartext traffic.",
-          "cases": [
-            {
-              "id": "tc-moba-netw-1",
-              "number": 1,
-              "title": "Testing for Missing Certificate Pinning",
-              "testObjectives": "- Determine whether the app validates the server certificate chain against the system trust store only.\n- Identify whether a user-installed proxy CA is trusted for API traffic.\n- Confirm whether an attacker positioned on the network path can read or modify API traffic.",
-              "howToTest": "1. Configure an interception proxy (Burp Suite or mitmproxy) and install its CA certificate as a **user** certificate on the test device.\n2. Route app traffic through the proxy and exercise login and core API calls.\n3. Observe whether HTTPS requests appear in the proxy history:\n   - traffic visible → no pinning (or pinning not enforced on this path)\n   - TLS handshake failures → pinning or certificate transparency enforcement is likely present\n4. If pinning is suspected, test whether it applies to every endpoint and host (CDN, analytics, auth) rather than only the primary API.\n5. Record the endpoints affected, the platform, and whether pinning was bypassed with a standard instrumentation framework.",
-              "references": [
-                {
-                  "title": "OWASP Mobile Application Security Testing Guide (MASTG)",
-                  "url": "https://mas.owasp.org/MASTG/",
-                  "author": "OWASP",
-                  "date": "2024"
-                },
-                {
-                  "title": "Network security configuration",
-                  "url": "https://developer.android.com/privacy-and-security/security-config",
-                  "author": "Android Developers",
-                  "date": "2024"
-                }
-              ]
-            }
-          ]
+          "id": "12cb827b-ef92-4d2e-a8c1-7756e5c38562",
+          "code": "AUTN",
+          "name": "Authentication",
+          "description": "",
+          "cases": []
+        },
+        {
+          "id": "00cd00fd-7e4f-402b-b45f-63e6844f575f",
+          "code": "AUTZ",
+          "name": "Authorization",
+          "description": "",
+          "cases": []
+        },
+        {
+          "id": "f27b7964-9632-4357-8d44-f6fcffc6eae8",
+          "code": "SESS",
+          "name": "Session Management",
+          "description": "",
+          "cases": []
+        },
+        {
+          "id": "237b6d6f-bd5f-4bc4-81b8-7f4765aac180",
+          "code": "INPV",
+          "name": "Input Validation",
+          "description": "",
+          "cases": []
+        },
+        {
+          "id": "b896078f-7b4d-47ea-b2de-a0dbc3a0f0f2",
+          "code": "ERRO",
+          "name": "Error Handling",
+          "description": "",
+          "cases": []
+        },
+        {
+          "id": "688c5dd1-1408-4ffe-80e0-9670bf930642",
+          "code": "CRYP",
+          "name": "Cryptography",
+          "description": "",
+          "cases": []
+        },
+        {
+          "id": "69f2e2c1-3140-46f8-8949-fe5fe2932715",
+          "code": "BSLO",
+          "name": "Business Logic",
+          "description": "",
+          "cases": []
+        },
+        {
+          "id": "4b89494f-5a1b-403a-a5f1-bf6154eaaf0d",
+          "code": "CLIS",
+          "name": "Client-Side",
+          "description": "",
+          "cases": []
+        },
+        {
+          "id": "adff5caf-6d34-4934-b894-625814242286",
+          "code": "APIT",
+          "name": "API Testing",
+          "description": "",
+          "cases": []
         }
       ]
     }
