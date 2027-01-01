@@ -89,7 +89,7 @@ export class Syncer {
     if (refresh) await this._fetch(g, branch);
 
     try {
-      const st = await this._git(['status', '--porcelain', '--', 'data/library.json']);
+      const st = await this._git(['status', '--porcelain', '--', 'data']);
       const dirty = Boolean(st.stdout);
 
       let tracking = false;
@@ -129,10 +129,10 @@ export class Syncer {
     const branch = g.branch || 'main';
 
     // 1. Commit pending content changes locally.
-    const status = await this._git(['status', '--porcelain', '--', 'data/library.json']);
+    const status = await this._git(['status', '--porcelain', '--', 'data']);
     let committed = false;
     if (status.stdout) {
-      await this._git(['add', '--', 'data/library.json']);
+      await this._git(['add', '--', 'data']);
       const prefix = typeof g.commitMessagePrefix === 'string' ? g.commitMessagePrefix : 'content: ';
       const message = prefix + (summary || 'update library');
       try {

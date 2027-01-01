@@ -1,15 +1,22 @@
 /*
  * Builds the static GitHub Pages site into dist/.
  * Usage: npm run build
+ *
+ * Output data layout (split for page-load performance):
+ *   dist/data/library.json                     index (meta + categories metadata, no cases)
+ *   dist/data/engagements/<ENG>/<CAT>.json     test cases of one category
+ *   dist/data/search.json                      compact search index (built here, loaded lazily)
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { ensureVendor } from './vendor.mjs';
 import { buildEngagementWorkbook } from './exports.mjs';
+import { loadLibrary, indexOfLibrary } from '../local/lib/library-fs.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
+const dataDir = path.join(root, 'data');
 
 function fail(msg) {
   console.error('Build failed: ' + msg);
@@ -50,9 +57,25 @@ function copy(srcRel, dstRel) {
   cpSync(src, dst, { recursive: true });
 }
 
-const libPath = path.join(root, 'data', 'library.json');
-if (!existsSync(libPath)) fail('data/library.json not found (run `npm run seed` first)');
-const lib = JSON.parse(readFileSync(libPath, 'utf8'));
+/* Plain-text digest of markdown for the search index (no formatting noise). */
+function plainDigest(markdown, maxLen) {
+  const text = String(markdown || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s{0,3}>\s?/gm, '')
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    .replace(/[*_~|]{1,3}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length <= maxLen ? text : text.slice(0, maxLen);
+}
+
+const lib = loadLibrary(dataDir);
+if (!lib) fail('data/library.json not found (run `npm run seed` first)');
 validateLibrary(lib);
 
 ensureVendor();
@@ -69,9 +92,29 @@ copy('shared/render.js', 'assets/render.js');
 copy('shared/theme.js', 'assets/theme.js');
 copy('shared/vendor', 'assets/vendor');
 
-// Data
+// Data: index + per-category files + search index
 mkdirSync(path.join(dist, 'data'), { recursive: true });
-writeFileSync(path.join(dist, 'data', 'library.json'), JSON.stringify(lib, null, 2) + '\n', 'utf8');
+const index = indexOfLibrary(lib);
+writeFileSync(path.join(dist, 'data', 'library.json'), JSON.stringify(index, null, 2) + '\n', 'utf8');
+
+const searchEntries = [];
+for (const eng of lib.engagements) {
+  for (const cat of eng.categories || []) {
+    const cases = (cat.cases || []).slice().sort((a, b) => (a.number || 0) - (b.number || 0));
+    const catDir = path.join(dist, 'data', 'engagements', eng.code);
+    mkdirSync(catDir, { recursive: true });
+    writeFileSync(path.join(catDir, `${cat.code}.json`), JSON.stringify({ engCode: eng.code, catCode: cat.code, cases }, null, 2) + '\n', 'utf8');
+
+    for (const tc of cases) {
+      const id = `${eng.code}-${cat.code}-${String(tc.number).padStart(4, '0')}`;
+      const digest = [plainDigest(tc.testObjectives, 400), plainDigest(tc.howToTest, 900)]
+        .filter(Boolean).join(' ').slice(0, 1200);
+      searchEntries.push({ i: id, t: tc.title || '', e: eng.code, en: eng.name || '', c: cat.code, cn: cat.name || '', s: digest });
+    }
+  }
+}
+const searchJson = JSON.stringify({ generated: new Date().toISOString(), entries: searchEntries });
+writeFileSync(path.join(dist, 'data', 'search.json'), searchJson, 'utf8');
 
 // GitHub Pages: no Jekyll, SPA fallback
 writeFileSync(path.join(dist, '.nojekyll'), '', 'utf8');
@@ -90,4 +133,6 @@ for (const eng of lib.engagements) {
   cats += (eng.categories || []).length;
   for (const cat of eng.categories || []) cases += (cat.cases || []).length;
 }
+const indexBytes = Buffer.byteLength(JSON.stringify(index, null, 2) + '\n');
 console.log(`Built dist/ — ${lib.engagements.length} engagements, ${cats} categories, ${cases} test cases, ${lib.engagements.length} Excel export(s).`);
+console.log(`Data: index ${(indexBytes / 1024).toFixed(1)} KB, search index ${(Buffer.byteLength(searchJson) / 1024).toFixed(1)} KB, category files ${cats}.`);

@@ -1,10 +1,11 @@
 /*
- * Seeds data/library.json with sample reference content (no customer data).
- * Usage: npm run seed   (overwrites data/library.json)
+ * Seeds data/ with sample reference content (no customer data), split into
+ * data/library.json (index) + data/engagements/<ENG>/<CAT>.json (cases).
+ * Usage: npm run seed   (overwrites the data/ library files)
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { saveLibrary } from '../local/lib/library-fs.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -287,7 +288,5 @@ Use this engagement type for **Android and iOS application assessments** — whi
   ]
 };
 
-mkdirSync(path.join(root, 'data'), { recursive: true });
-const out = path.join(root, 'data', 'library.json');
-writeFileSync(out, JSON.stringify(library, null, 2) + '\n', 'utf8');
-console.log('Seeded', out);
+saveLibrary(path.join(root, 'data'), library);
+console.log('Seeded data/ (index + per-category files)');

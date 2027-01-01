@@ -10,6 +10,7 @@ on:
       - 'scripts/build.mjs'
       - 'scripts/exports.mjs'
       - 'scripts/vendor.mjs'
+      - 'local/lib/library-fs.mjs'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/pages.yml'

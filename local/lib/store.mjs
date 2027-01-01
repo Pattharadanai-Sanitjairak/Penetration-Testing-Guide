@@ -1,10 +1,11 @@
 /*
  * Data store for the local management app: loads, validates, mutates and
- * atomically persists data/library.json.
+ * persists the library. Storage is split per category (see library-fs.mjs):
+ * data/library.json holds the index, data/engagements/<ENG>/<CAT>.json the cases.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
+import { loadLibrary, saveLibrary } from './library-fs.mjs';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -84,42 +85,25 @@ export function caseDisplayId(engCode, catCode, number) {
 export class Store {
   constructor(file) {
     this.file = file;
-    this.tmpFile = file + '.tmp';
+    this.dataDir = path.dirname(file);
     this.lib = emptyLibrary();
     this.load();
   }
 
   load() {
-    if (!existsSync(this.file)) {
+    const loaded = loadLibrary(this.dataDir);
+    if (!loaded) {
       this.save();
       return;
     }
-    const raw = readFileSync(this.file, 'utf8');
-    let data;
-    try {
-      data = JSON.parse(raw);
-    } catch (e) {
-      throw new Error(`data/library.json is not valid JSON: ${e.message}`);
-    }
     this.lib = {
-      meta: { ...emptyLibrary().meta, ...(data.meta || {}) },
-      engagements: Array.isArray(data.engagements) ? data.engagements : []
+      meta: { ...emptyLibrary().meta, ...(loaded.meta || {}) },
+      engagements: loaded.engagements
     };
-    for (const eng of this.lib.engagements) {
-      eng.categories = Array.isArray(eng.categories) ? eng.categories : [];
-      for (const cat of eng.categories) {
-        cat.cases = Array.isArray(cat.cases) ? cat.cases : [];
-        for (const tc of cat.cases) {
-          if (!Array.isArray(tc.exampleFindings)) tc.exampleFindings = [];
-        }
-      }
-    }
   }
 
   save() {
-    mkdirSync(path.dirname(this.file), { recursive: true });
-    writeFileSync(this.tmpFile, JSON.stringify(this.lib, null, 2) + '\n', 'utf8');
-    renameSync(this.tmpFile, this.file);
+    saveLibrary(this.dataDir, this.lib);
   }
 
   list() {

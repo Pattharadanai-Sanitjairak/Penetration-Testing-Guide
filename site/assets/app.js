@@ -1,13 +1,31 @@
-/* GitHub Pages static site: hash-routed docs SPA over data/library.json. */
+/* GitHub Pages static site: hash-routed docs SPA with lazily loaded data.
+ *
+ * Data files (split for page-load performance):
+ *   ./data/library.json                     index — meta + engagements/categories metadata (no cases)
+ *   ./data/engagements/<ENG>/<CAT>.json     test cases of one category (fetched on demand, cached)
+ *   ./data/search.json                      compact search index (fetched on first search)
+ */
 (function () {
   'use strict';
 
   var TC = window.TC;
-  var lib = null;
+  var lib = null;                 // library index (meta + engagement/category metadata)
+  var catCache = new Map();       // "ENG/CAT" -> sorted cases array
+  var catPending = new Map();     // "ENG/CAT" -> in-flight promise
+  var searchIndex = null;         // parsed search entries (lazy)
+  var searchPromise = null;       // in-flight search index fetch
   var els = {};
-  var searchIndex = null;
+  var routeSeq = 0;               // guards async route renders
+  var lastCtx = null;             // last sidebar context (for re-render after data loads)
 
   function $(id) { return document.getElementById(id); }
+
+  function fetchJson(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' while loading ' + url);
+      return r.json();
+    });
+  }
 
   /* ---------- Boot ---------- */
 
@@ -39,21 +57,13 @@
 
     bindSearch();
 
-    fetch('./data/library.json', { cache: 'no-store' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status + ' while loading library data');
-        return r.json();
-      })
+    fetchJson('./data/library.json')
       .then(function (data) {
         lib = data || {};
         lib.meta = lib.meta || {};
         lib.engagements = Array.isArray(lib.engagements) ? lib.engagements : [];
         lib.engagements.forEach(function (eng) {
           eng.categories = Array.isArray(eng.categories) ? eng.categories : [];
-          eng.categories.forEach(function (cat) {
-            cat.cases = Array.isArray(cat.cases) ? cat.cases : [];
-            cat.cases.sort(function (a, b) { return (a.number || 0) - (b.number || 0); });
-          });
         });
         var title = lib.meta.title || 'Test Case Library';
         els.brandText.textContent = title;
@@ -88,9 +98,48 @@
     document.title = (title ? title + ' · ' : '') + (lib.meta.title || 'Test Case Library');
   }
 
+  /* ---------- Lazy category data ---------- */
+
+  function catKey(engCode, catCode) {
+    return String(engCode || '').toUpperCase() + '/' + String(catCode || '').toUpperCase();
+  }
+
+  function cachedCases(engCode, catCode) {
+    return catCache.get(catKey(engCode, catCode)) || null;
+  }
+
+  function loadCategory(engCode, catCode) {
+    var key = catKey(engCode, catCode);
+    if (catCache.has(key)) return Promise.resolve(catCache.get(key));
+    if (catPending.has(key)) return catPending.get(key);
+    var parts = key.split('/');
+    var url = './data/engagements/' + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]) + '.json';
+    var p = fetchJson(url).then(function (data) {
+      var cases = Array.isArray(data && data.cases) ? data.cases : [];
+      cases.sort(function (a, b) { return (a.number || 0) - (b.number || 0); });
+      catCache.set(key, cases);
+      catPending.delete(key);
+      return cases;
+    }, function (err) {
+      catPending.delete(key);
+      throw err;
+    });
+    catPending.set(key, p);
+    return p;
+  }
+
   /* ---------- Lookup helpers ---------- */
 
   function displayId(eng, cat, tc) { return TC.caseDisplayId(eng.code, cat.code, tc.number); }
+
+  function catCount(cat) {
+    return typeof cat.caseCount === 'number' ? cat.caseCount : (cat.cases ? cat.cases.length : 0);
+  }
+
+  function engCaseCount(eng) {
+    if (typeof eng.caseCount === 'number') return eng.caseCount;
+    return eng.categories.reduce(function (n, c) { return n + catCount(c); }, 0);
+  }
 
   function findEng(code) {
     code = String(code || '').toUpperCase();
@@ -108,27 +157,16 @@
     return null;
   }
 
-  function findCase(id) {
-    id = String(id || '').toUpperCase();
-    for (var i = 0; i < lib.engagements.length; i++) {
-      var eng = lib.engagements[i];
-      for (var j = 0; j < eng.categories.length; j++) {
-        var cat = eng.categories[j];
-        for (var k = 0; k < cat.cases.length; k++) {
-          if (displayId(eng, cat, cat.cases[k]).toUpperCase() === id) {
-            return { eng: eng, cat: cat, tc: cat.cases[k], id: displayId(eng, cat, cat.cases[k]) };
-          }
-        }
-      }
-    }
-    return null;
+  /* Test case IDs are XXXX-YYYY-NNNN: engagement code - category code - running number. */
+  function parseCaseId(id) {
+    var m = /^([A-Z0-9]{4})-([A-Z0-9]{4})-(\d{1,4})$/i.exec(String(id || '').trim());
+    if (!m) return null;
+    return { engCode: m[1].toUpperCase(), catCode: m[2].toUpperCase(), number: parseInt(m[3], 10) };
   }
 
   function countCases() {
     var total = 0;
-    lib.engagements.forEach(function (eng) {
-      eng.categories.forEach(function (cat) { total += cat.cases.length; });
-    });
+    lib.engagements.forEach(function (eng) { total += engCaseCount(eng); });
     return total;
   }
 
@@ -138,46 +176,40 @@
     return total;
   }
 
-  /* ---------- Search ---------- */
+  /* ---------- Search (lazy index: ./data/search.json) ---------- */
 
-  function getSearchIndex() {
-    if (searchIndex) return searchIndex;
-    searchIndex = [];
-    lib.engagements.forEach(function (eng) {
-      eng.categories.forEach(function (cat) {
-        cat.cases.forEach(function (tc) {
-          var id = displayId(eng, cat, tc);
-          var refs = (tc.references || []).map(function (r) {
-            return [r.title, r.author, r.date].filter(Boolean).join(' ');
-          }).join(' ');
-          var plain = [
-            tc.title || '',
-            TC.mdExcerpt(tc.testObjectives, 6000),
-            TC.mdExcerpt(tc.howToTest, 6000),
-            refs
-          ].join(' ');
-          searchIndex.push({
-            id: id,
-            title: tc.title || 'Untitled test case',
-            engName: eng.name,
-            engCode: eng.code,
-            catName: cat.name,
-            catCode: cat.code,
-            plain: plain,
-            plainLower: plain.toLowerCase(),
-            hay: (id + ' ' + tc.title + ' ' + plain).toLowerCase()
-          });
-        });
+  function ensureSearchIndex() {
+    if (searchIndex) return Promise.resolve(searchIndex);
+    if (searchPromise) return searchPromise;
+    searchPromise = fetchJson('./data/search.json').then(function (data) {
+      var list = Array.isArray(data && data.entries) ? data.entries : [];
+      searchIndex = list.map(function (e) {
+        var plain = String(e.s || '');
+        return {
+          id: e.i || '',
+          title: e.t || 'Untitled test case',
+          engCode: e.e || '',
+          engName: e.en || '',
+          catCode: e.c || '',
+          catName: e.cn || '',
+          plain: plain,
+          plainLower: plain.toLowerCase(),
+          hay: ((e.i || '') + ' ' + (e.t || '') + ' ' + plain).toLowerCase()
+        };
       });
+      return searchIndex;
+    }, function (err) {
+      searchPromise = null;
+      throw err;
     });
-    return searchIndex;
+    return searchPromise;
   }
 
   function searchCases(query) {
     var terms = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length) return [];
+    if (!terms.length || !searchIndex) return [];
     var results = [];
-    getSearchIndex().forEach(function (entry) {
+    searchIndex.forEach(function (entry) {
       var ok = true, score = 0;
       for (var i = 0; i < terms.length; i++) {
         var t = terms[i];
@@ -261,25 +293,28 @@
 
   function showSearchDropdown(q) {
     if (!q) { hideSearchDropdown(); return; }
-    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    var results = searchCases(q);
-    var html = '';
-    if (!results.length) {
-      html = '<div class="sd-empty">No test cases match “' + TC.escapeHtml(q) + '”.</div>';
-    } else {
-      results.slice(0, 8).forEach(function (entry) {
-        html += '<a class="sd-item" href="#/t/' + encodeURIComponent(entry.id) + '">' +
-          '<span class="id-badge sm">' + highlightHtml(entry.id, terms) + '</span>' +
-          '<span class="sd-title">' + highlightHtml(entry.title, terms) + '</span>' +
-          '<span class="sd-meta">' + TC.escapeHtml(entry.engCode) + ' · ' + TC.escapeHtml(entry.catCode) + '</span>' +
-          '</a>';
-      });
-      if (results.length > 8) {
-        html += '<a class="sd-all" href="#/search?q=' + encodeURIComponent(q) + '">See all ' + results.length + ' results →</a>';
+    ensureSearchIndex().then(function () {
+      if (els.searchInput.value.trim() !== q) return; // query changed while loading
+      var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      var results = searchCases(q);
+      var html = '';
+      if (!results.length) {
+        html = '<div class="sd-empty">No test cases match “' + TC.escapeHtml(q) + '”.</div>';
+      } else {
+        results.slice(0, 8).forEach(function (entry) {
+          html += '<a class="sd-item" href="#/t/' + encodeURIComponent(entry.id) + '">' +
+            '<span class="id-badge sm">' + highlightHtml(entry.id, terms) + '</span>' +
+            '<span class="sd-title">' + highlightHtml(entry.title, terms) + '</span>' +
+            '<span class="sd-meta">' + TC.escapeHtml(entry.engCode) + ' · ' + TC.escapeHtml(entry.catCode) + '</span>' +
+            '</a>';
+        });
+        if (results.length > 8) {
+          html += '<a class="sd-all" href="#/search?q=' + encodeURIComponent(q) + '">See all ' + results.length + ' results →</a>';
+        }
       }
-    }
-    els.searchDropdown.innerHTML = html;
-    els.searchDropdown.hidden = false;
+      els.searchDropdown.innerHTML = html;
+      els.searchDropdown.hidden = false;
+    }).catch(function () { /* search index unavailable — keep dropdown closed */ });
   }
 
   /* ---------- Routing ---------- */
@@ -300,7 +335,19 @@
     return { name: 'home' };
   }
 
+  function loadingHtml(text) {
+    return '<div class="loading">' + TC.escapeHtml(text || 'Loading…') + '</div>';
+  }
+
+  function renderLoadError(err) {
+    els.main.innerHTML = '<div class="error-box"><h1>Could not load this page</h1><p>' +
+      TC.escapeHtml(err && err.message ? err.message : String(err)) + '</p>' +
+      '<a class="btn" href="#/">Back to home</a></div>';
+    setTitle('Load error');
+  }
+
   function route() {
+    var seq = ++routeSeq;
     var r = parseRoute();
     document.body.classList.remove('sidebar-open');
     hideSearchDropdown();
@@ -317,18 +364,48 @@
       var eng2 = findEng(r.engCode);
       var cat2 = eng2 ? findCat(eng2, r.catCode) : null;
       if (!cat2) return renderNotFound('Category not found');
-      renderSidebar({ engCode: eng2.code, catId: cat2.id, caseId: null });
-      renderCategory(eng2, cat2);
+      var ctx2 = { engCode: eng2.code, catId: cat2.id, caseId: null };
+      renderSidebar(ctx2);
       els.engSelect.value = eng2.code;
+      setTitle(cat2.name);
+      els.main.innerHTML = loadingHtml();
+      loadCategory(eng2.code, cat2.code).then(function (cases) {
+        if (seq !== routeSeq) return;
+        cat2.cases = cases;
+        renderSidebar(ctx2);
+        renderCategory(eng2, cat2);
+      }).catch(function (err) {
+        if (seq !== routeSeq) return;
+        renderLoadError(err);
+      });
     } else if (r.name === 'case') {
-      var hit = findCase(r.caseId);
-      if (!hit) return renderNotFound('Test case not found');
-      renderSidebar({ engCode: hit.eng.code, catId: hit.cat.id, caseId: hit.id });
-      renderCase(hit);
-      els.engSelect.value = hit.eng.code;
+      var parsed = parseCaseId(r.caseId);
+      var eng3 = parsed ? findEng(parsed.engCode) : null;
+      var cat3 = eng3 ? findCat(eng3, parsed.catCode) : null;
+      if (!cat3) return renderNotFound('Test case not found');
+      var ctx3 = { engCode: eng3.code, catId: cat3.id, caseId: String(r.caseId).toUpperCase() };
+      renderSidebar(ctx3);
+      els.engSelect.value = eng3.code;
+      els.main.innerHTML = loadingHtml();
+      loadCategory(eng3.code, cat3.code).then(function (cases) {
+        if (seq !== routeSeq) return;
+        cat3.cases = cases;
+        var tc = null;
+        for (var i = 0; i < cases.length; i++) {
+          if (Number(cases[i].number) === parsed.number) { tc = cases[i]; break; }
+        }
+        if (!tc) { renderNotFound('Test case not found'); return; }
+        var hitId = displayId(eng3, cat3, tc);
+        ctx3.caseId = hitId;
+        renderSidebar(ctx3);
+        renderCase({ eng: eng3, cat: cat3, tc: tc, id: hitId });
+      }).catch(function (err) {
+        if (seq !== routeSeq) return;
+        renderLoadError(err);
+      });
     } else if (r.name === 'search') {
       renderSidebar({ engCode: null, catId: null, caseId: null });
-      renderSearch(r.q);
+      renderSearch(r.q, seq);
       els.engSelect.value = '';
     } else {
       renderSidebar({ engCode: null, catId: null, caseId: null });
@@ -349,6 +426,7 @@
   /* ---------- Sidebar ---------- */
 
   function renderSidebar(ctx) {
+    lastCtx = ctx;
     var html = '<nav class="tree" aria-label="Library navigation">';
     if (!lib.engagements.length) {
       html += '<p class="muted pad">No engagement types yet.</p>';
@@ -363,19 +441,22 @@
 
       eng.categories.forEach(function (cat) {
         var catActive = ctx.catId === cat.id;
-        var catOpen = catActive;
-        html += '<li><details class="tree-cat"' + (catOpen ? ' open' : '') + '>';
+        html += '<li><details class="tree-cat"' + (catActive ? ' open' : '') + '>';
         html += '<summary title="' + TC.escapeHtml(cat.name) + '"><span class="tree-label">' + TC.escapeHtml(cat.name) + '</span></summary>';
         html += '<ul class="tree-list">';
         html += '<li><a class="tree-link' + (catActive && !ctx.caseId ? ' active' : '') +
-          '" href="#/c/' + encodeURIComponent(eng.code) + '/' + encodeURIComponent(cat.code) + '">Overview</a></li>';
-        cat.cases.forEach(function (tc) {
-          var id = displayId(eng, cat, tc);
-          html += '<li><a class="tree-link tree-case' + (ctx.caseId === id ? ' active' : '') +
-            '" href="#/t/' + encodeURIComponent(id) + '">' +
-            '<span class="tree-id">' + TC.escapeHtml(id) + '</span>' +
-            '<span class="tree-case-title">' + TC.escapeHtml(tc.title || 'Untitled') + '</span></a></li>';
-        });
+          '" data-prefetch="' + TC.escapeHtml(eng.code + '/' + cat.code) + '"' +
+          ' href="#/c/' + encodeURIComponent(eng.code) + '/' + encodeURIComponent(cat.code) + '">Overview</a></li>';
+        var cases = cachedCases(eng.code, cat.code);
+        if (cases) {
+          cases.forEach(function (tc) {
+            var id = displayId(eng, cat, tc);
+            html += '<li><a class="tree-link tree-case' + (ctx.caseId === id ? ' active' : '') +
+              '" href="#/t/' + encodeURIComponent(id) + '">' +
+              '<span class="tree-id">' + TC.escapeHtml(id) + '</span>' +
+              '<span class="tree-case-title">' + TC.escapeHtml(tc.title || 'Untitled') + '</span></a></li>';
+          });
+        }
         html += '</ul></details></li>';
       });
 
@@ -383,6 +464,20 @@
     });
     html += '</nav>';
     els.sidebar.innerHTML = html;
+    bindSidebarPrefetch();
+  }
+
+  /* Hovering a category in the sidebar warms its JSON so the case list appears. */
+  function bindSidebarPrefetch() {
+    els.sidebar.querySelectorAll('[data-prefetch]').forEach(function (a) {
+      a.addEventListener('mouseenter', function () {
+        var parts = String(a.getAttribute('data-prefetch') || '').split('/');
+        if (parts.length !== 2 || cachedCases(parts[0], parts[1])) return;
+        loadCategory(parts[0], parts[1]).then(function () {
+          if (lastCtx) renderSidebar(lastCtx);
+        }).catch(function () { /* ignore prefetch errors */ });
+      });
+    });
   }
 
   /* ---------- Home ---------- */
@@ -405,8 +500,7 @@
 
     var cards = '';
     lib.engagements.forEach(function (eng) {
-      var cases = 0;
-      eng.categories.forEach(function (c) { cases += c.cases.length; });
+      var cases = engCaseCount(eng);
       var desc = TC.mdExcerpt(eng.about, 150) || 'No description provided yet.';
       cards += '<a class="eng-card" href="#/e/' + encodeURIComponent(eng.code) + '">' +
         '<div class="eng-card-top"><span class="id-badge">' + TC.escapeHtml(eng.code) + '</span>' +
@@ -561,15 +655,14 @@
 
   function renderEngagement(eng) {
     setTitle(eng.name);
-    var caseCount = 0;
-    eng.categories.forEach(function (c) { caseCount += c.cases.length; });
+    var caseCount = engCaseCount(eng);
 
     var catCards = '';
     eng.categories.forEach(function (cat) {
       var desc = TC.mdExcerpt(cat.description, 130) || 'No description provided yet.';
       catCards += '<a class="cat-card" href="#/c/' + encodeURIComponent(eng.code) + '/' + encodeURIComponent(cat.code) + '">' +
         '<div class="cat-card-top"><span class="code-chip">' + TC.escapeHtml(cat.code) + '</span>' +
-        '<span class="cat-card-count">' + cat.cases.length + ' test case' + (cat.cases.length === 1 ? '' : 's') + '</span></div>' +
+        '<span class="cat-card-count">' + catCount(cat) + ' test case' + (catCount(cat) === 1 ? '' : 's') + '</span></div>' +
         '<h3>' + TC.escapeHtml(cat.name) + '</h3>' +
         '<p>' + TC.escapeHtml(desc) + '</p></a>';
     });
@@ -606,7 +699,7 @@
     var rows = '';
     var first = '';
     var last = '';
-    cat.cases.forEach(function (tc, idx) {
+    (cat.cases || []).forEach(function (tc, idx) {
       var id = displayId(eng, cat, tc);
       if (idx === 0) first = id;
       last = id;
@@ -625,7 +718,7 @@
       '<header class="doc-head">' +
       '<span class="id-badge">' + TC.escapeHtml(eng.code + '-' + cat.code) + '</span>' +
       '<h1>' + TC.escapeHtml(cat.name) + '</h1>' +
-      '<p class="doc-meta">' + cat.cases.length + ' test case' + (cat.cases.length === 1 ? '' : 's') +
+      '<p class="doc-meta">' + (cat.cases || []).length + ' test case' + ((cat.cases || []).length === 1 ? '' : 's') +
       (first ? ' · IDs ' + TC.escapeHtml(first) + (first !== last ? ' – ' + TC.escapeHtml(last) : '') : '') + '</p>' +
       '</header>' +
       '<section class="doc-section" id="description">' +
@@ -642,10 +735,11 @@
 
   function renderCase(hit) {
     setTitle(hit.tc.title || hit.id);
-    var cases = hit.cat.cases;
-    var pos = cases.indexOf(hit.tc);
+    var cases = hit.cat.cases || [];
+    var pos = -1;
+    for (var i = 0; i < cases.length; i++) { if (cases[i] === hit.tc) { pos = i; break; } }
     var prev = pos > 0 ? cases[pos - 1] : null;
-    var next = pos < cases.length - 1 ? cases[pos + 1] : null;
+    var next = pos >= 0 && pos < cases.length - 1 ? cases[pos + 1] : null;
 
     var pager = '';
     if (prev || next) {
@@ -678,24 +772,33 @@
 
   /* ---------- Search page ---------- */
 
-  function renderSearch(q) {
+  function paintSearchPage(q, results, loading, errorMsg) {
     var terms = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
-    var results = q ? searchCases(q) : [];
-    setTitle(q ? 'Search: ' + q : 'Search');
 
     var list = '';
-    results.forEach(function (entry) {
-      list += '<li class="search-result">' +
-        '<div class="sr-top"><span class="id-badge sm">' + highlightHtml(entry.id, terms) + '</span>' +
-        '<a class="sr-title" href="#/t/' + encodeURIComponent(entry.id) + '">' + highlightHtml(entry.title, terms) + '</a></div>' +
-        '<div class="sr-path">' + TC.escapeHtml(entry.engName) + ' · ' + TC.escapeHtml(entry.catName) + '</div>' +
-        '<p class="sr-snippet">' + makeSnippet(entry, terms) + '</p></li>';
-    });
-    if (!list) {
-      list = '<p class="muted">' + (q ? 'No test cases match your search.' : 'Type a query to search the library.') + '</p>';
+    if (loading) {
+      list = '';
     } else {
-      list = '<ul class="search-results">' + list + '</ul>';
+      results.forEach(function (entry) {
+        list += '<li class="search-result">' +
+          '<div class="sr-top"><span class="id-badge sm">' + highlightHtml(entry.id, terms) + '</span>' +
+          '<a class="sr-title" href="#/t/' + encodeURIComponent(entry.id) + '">' + highlightHtml(entry.title, terms) + '</a></div>' +
+          '<div class="sr-path">' + TC.escapeHtml(entry.engName) + ' · ' + TC.escapeHtml(entry.catName) + '</div>' +
+          '<p class="sr-snippet">' + makeSnippet(entry, terms) + '</p></li>';
+      });
+      if (errorMsg) {
+        list = '<p class="muted">' + TC.escapeHtml(errorMsg) + '</p>';
+      } else if (!list) {
+        list = '<p class="muted">' + (q ? 'No test cases match your search.' : 'Type a query to search the library.') + '</p>';
+      } else {
+        list = '<ul class="search-results">' + list + '</ul>';
+      }
     }
+
+    var countText = loading
+      ? 'Loading search index…'
+      : (errorMsg ? 'Search unavailable'
+        : (q ? results.length + ' result' + (results.length === 1 ? '' : 's') + ' for “' + TC.escapeHtml(q) + '”' : 'Enter a query above.'));
 
     els.main.innerHTML =
       '<nav class="crumbs"><a href="#/">Home</a><span class="crumbs-sep">/</span><span class="crumbs-current">Search</span></nav>' +
@@ -704,7 +807,7 @@
       '<form class="search-page-form" id="searchPageForm" role="search">' +
       '<input id="searchPageInput" type="search" placeholder="Search by test case ID, title, or keyword…" autocomplete="off" spellcheck="false" value="' + TC.escapeHtml(q) + '">' +
       '<button type="submit">Search</button></form>' +
-      '<p class="search-count">' + (q ? results.length + ' result' + (results.length === 1 ? '' : 's') + ' for “' + TC.escapeHtml(q) + '”' : 'Enter a query above.') + '</p>' +
+      '<p class="search-count">' + countText + '</p>' +
       '</header>' + list;
 
     var form = $('searchPageForm');
@@ -715,8 +818,21 @@
         var nq = input.value.trim();
         location.hash = nq ? '#/search?q=' + encodeURIComponent(nq) : '#/search';
       });
-      input.focus();
+      if (!loading) input.focus();
     }
+  }
+
+  function renderSearch(q, seq) {
+    setTitle(q ? 'Search: ' + q : 'Search');
+    if (!q) return paintSearchPage('', [], false);
+    paintSearchPage(q, [], true);
+    ensureSearchIndex().then(function () {
+      if (seq !== routeSeq) return;
+      paintSearchPage(q, searchCases(q), false);
+    }).catch(function (err) {
+      if (seq !== routeSeq) return;
+      paintSearchPage(q, [], false, 'Failed to load the search index: ' + (err && err.message ? err.message : String(err)));
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
