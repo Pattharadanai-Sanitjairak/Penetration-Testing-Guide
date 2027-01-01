@@ -111,13 +111,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "a8a11ed4-bf6c-4363-b733-da40c5364a16",
-          "code": "UIPT",
-          "name": "UI Pending Test",
-          "description": "temp",
-          "cases": []
         }
       ]
     },
