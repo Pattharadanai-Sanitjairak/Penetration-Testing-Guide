@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Case Library — Management</title>
+  <link rel="stylesheet" href="/shared/doc.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <header class="admin-top">
+    <div class="admin-brand">
+      <span class="brand-mark">TC</span>
+      <span class="admin-brand-text">
+        <strong id="adminBrandTitle">Test Case Library</strong>
+        <small>Local management</small>
+      </span>
+    </div>
+    <div class="admin-top-right">
+      <span class="cfg-chip" id="cfgAi" title="DeepSeek AI configuration"></span>
+      <span class="cfg-chip" id="cfgGit" title="GitHub sync configuration"></span>
+      <button class="btn small ghost" id="pushBtn" title="Commit any pending content changes and push to GitHub">Push to GitHub</button>
+    </div>
+  </header>
+
+  <div class="admin-banner" id="configBanner" hidden></div>
+
+  <div class="admin-layout">
+    <aside class="admin-nav" id="adminNav" aria-label="Library structure"></aside>
+    <main class="admin-main" id="adminMain"></main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/shared/vendor/marked.umd.js"></script>
+  <script src="/shared/vendor/purify.min.js"></script>
+  <script src="/shared/render.js"></script>
+  <script src="/shared/diff.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

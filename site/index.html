@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Penetration testing test-case reference library">
+  <title>Test Case Library</title>
+  <link rel="stylesheet" href="./assets/doc.css">
+  <link rel="stylesheet" href="./assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation">&#9776;</button>
+    <a class="brand" href="#/" id="brand">
+      <span class="brand-mark">TC</span>
+      <span class="brand-text" id="brandText">Test Case Library</span>
+    </a>
+    <div class="eng-select">
+      <select id="engSelect" aria-label="Choose engagement type"></select>
+    </div>
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="Search test cases…" autocomplete="off" spellcheck="false" aria-label="Search test cases">
+      <div id="searchDropdown" class="search-dropdown" hidden></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Library navigation"></aside>
+    <main class="content" id="main"></main>
+  </div>
+
+  <footer class="footer" id="footer"></footer>
+
+  <script src="./assets/vendor/marked.umd.js"></script>
+  <script src="./assets/vendor/purify.min.js"></script>
+  <script src="./assets/render.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

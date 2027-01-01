@@ -1,0 +1,20 @@
+{
+  "port": 4310,
+  "github": {
+    "repoPath": "D:/MyProjects/Development/Test-Case-Navigation",
+    "remote": "origin",
+    "branch": "main",
+    "owner": "your-github-username",
+    "repo": "test-case-navigation",
+    "token": "",
+    "autoPush": true,
+    "commitMessagePrefix": "content: "
+  },
+  "deepseek": {
+    "apiKey": "",
+    "baseUrl": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "temperature": 0.2,
+    "maxTokens": 4096
+  }
+}
