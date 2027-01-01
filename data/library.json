@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "Manual Penetration Testing Guide",
-    "author": "Pattharadanai Sanitjairak",
+    "title": "คู่มือการทดสอบเจาะระบบ",
+    "author": "Pattharadanai Sanitjairak / Senior Penetration Tester",
     "home": {
-      "eyebrow": "",
-      "headline": "",
-      "subtitle": "",
+      "eyebrow": "คู่มือการทดสอบเจาะระบบ",
+      "headline": "ค้นหา Test Case หรือ Engagement ที่ต้องการได้เลย !",
+      "subtitle": "แหล่งรวมคู่มือการทดสอบเจาะระบบสำหรับหลายๆ Engagement เหมาะสำหรับผู้ที่เพิ่มเริ่มต้นสายงานนี้หรือสนใจ แล้วอยากรู้ว่าปกติดทดสอบอะไรบ้าง ทำอย่างไรได้บ้าง",
       "intro": "",
       "showStats": true
     }
@@ -103,6 +103,102 @@
           "caseCount": 4
         }
       ]
+    },
+    {
+      "id": "00a8f5cd-ffcc-4c95-8c64-44e6a41f49dd",
+      "code": "NETW",
+      "name": "Network Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "43004eb8-1146-42ae-b857-83ee98efe8dd",
+      "code": "AAPT",
+      "name": "Android Application Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "eb51e06b-658d-41a4-b696-95a00e77a328",
+      "code": "IAPT",
+      "name": "iOS Application Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "f22be477-6cb1-4373-949f-8b2b970add73",
+      "code": "WIRE",
+      "name": "Wireless Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "456f278b-e462-46c2-af1f-017366c9f531",
+      "code": "HIPT",
+      "name": "Hardware/IoT Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "d7555f50-1a68-4fe9-b036-45ffa6fd1784",
+      "code": "CLOU",
+      "name": "Cloud Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "2cfcdfea-7a4d-4f4a-9cc8-92fc8ae47620",
+      "code": "REDC",
+      "name": "Red Team Engagement",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "f90660ed-22f9-4fdd-8238-7fb4cbda8cc8",
+      "code": "PHYS",
+      "name": "Physical Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "ff201b81-cea3-4808-a59e-99b5d0118731",
+      "code": "OIPT",
+      "name": "OT/ICS Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "744060a6-3c89-4ceb-b64a-1244b95c76da",
+      "code": "ALAP",
+      "name": "AI/LLM Application Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "34823671-cfb9-449e-90c8-c0e72eb6d800",
+      "code": "TCBA",
+      "name": "Thick-Client / Binary Application Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
+    },
+    {
+      "id": "6c9fee38-b475-4f10-8ef5-a193e1bac8de",
+      "code": "ADPT",
+      "name": "Active Directory Penetration Testing",
+      "about": "",
+      "caseCount": 0,
+      "categories": []
     }
   ]
 }
