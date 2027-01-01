@@ -98,7 +98,8 @@ Restart `npm run admin` after editing `config.json`. The token is only used on t
 ## Static site (GitHub Pages)
 
 - Top bar: engagement dropdown, keyword search with live dropdown, brand link.
-- Index page: large search bar, engagement/category/test-case stats, engagement cards.
+- Index page: large search bar, engagement/category/test-case stats, engagement cards. Everything text-wise is customizable from the admin (**Site settings → Home page**): eyebrow, headline, subtitle, an optional Markdown intro card below the hero, and a toggle for the stats row. Empty fields fall back to the built-in defaults.
+- Dark mode toggle (🌙/☀) in the top bar of both the site and the local admin app: `data-theme="dark"` on `<html>`, palette via CSS variables (`shared/doc.css`), choice persisted in `localStorage` (`tc-theme`), falls back to `prefers-color-scheme`, and is applied before first paint by a small inline script (no flash).
 - Sidebar tree: engagements → **About This** → categories → test cases, with the active page highlighted.
 - Category pages list their test cases; test case pages show Test Objectives, How to Test, Example Findings and References with previous/next paging.
 - Right-hand **On this page** table of contents on engagement, category and test case pages: every `h2`/`h3`/`h4` in the rendered Markdown (including the section headings) becomes an anchor entry, nested by level, highlighted as you scroll, hidden below 1240px viewport width.
@@ -110,7 +111,7 @@ Restart `npm run admin` after editing `config.json`. The token is only used on t
 
 ## Local management app
 
-- Dashboard: engagement cards, create/delete engagement types, site settings (title, author).
+- Dashboard: engagement cards, create/delete engagement types, site settings (library title, author, and the **Home page** block: eyebrow, headline, subtitle, Markdown intro, show-stats toggle).
 - Engagement editor: name, code, About This Markdown editor (split view with live preview), category list.
 - Category editor: name, code, description Markdown editor, test case list, add/delete test cases.
 - Test case editor: auto ID badge, title, **Test Objectives** and **How to Test** Markdown editors (live preview per field), **Example Findings** rows (Severity dropdown Critical / High / Medium / Low / Information, finding name, summary — add/remove; a row needs both a severity and a name), structured **References** rows (Title, URL, Author, Date — add/remove), plus a **GitHub page preview** panel on the right that renders the full published page and updates as you type.
