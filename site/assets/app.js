@@ -466,19 +466,38 @@
 
   function buildTocHtml(scope) {
     var used = {};
-    var nodes = scope.querySelectorAll('.doc-page h2, .doc-page h3, .doc-page h4');
     var items = [];
-    nodes.forEach(function (h) {
+    var bodyMin = new Map();
+
+    /* Relative depth: section headings (h2 outside markdown) = depth 1.
+       Headings inside a markdown body nest below their section regardless of
+       whether the author used h2 or h3 for the first sub-heading. */
+    scope.querySelectorAll('.doc-page .markdown-body').forEach(function (body) {
+      var min = 9;
+      body.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(function (h) {
+        min = Math.min(min, Number(h.tagName.slice(1)));
+      });
+      bodyMin.set(body, min);
+    });
+
+    scope.querySelectorAll('.doc-page h2, .doc-page h3, .doc-page h4, .doc-page .markdown-body h1').forEach(function (h) {
       var text = (h.textContent || '').trim();
       if (!text) return;
+      var depth = 1;
+      var body = h.closest ? h.closest('.markdown-body') : null;
+      if (body) {
+        var raw = Number(h.tagName.slice(1));
+        var min = bodyMin.get(body) || raw;
+        depth = Math.min(4, 2 + (raw - min));
+      }
       if (!h.id) h.id = slugifyHeading(text, used);
-      items.push({ level: Number(h.tagName.slice(1)), id: h.id, text: text });
+      items.push({ depth: depth, id: h.id, text: text });
     });
     if (items.length < 3) return '';
     var html = '<nav class="toc" aria-label="On this page">' +
       '<div class="toc-title">On this page</div><ul class="toc-list">';
     items.forEach(function (it) {
-      html += '<li class="toc-item toc-l' + it.level + '">' +
+      html += '<li class="toc-item toc-d' + it.depth + '">' +
         '<a class="toc-link" href="#" data-target="' + TC.escapeHtml(it.id) + '">' + TC.escapeHtml(it.text) + '</a></li>';
     });
     html += '</ul></nav>';
@@ -501,7 +520,13 @@
         e.preventDefault();
         var target = document.getElementById(a.getAttribute('data-target'));
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        slot.classList.remove('open');
       });
+    });
+    /* Touch devices / narrow layout: tapping the edge strip toggles the drawer. */
+    slot.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.toc-link')) return;
+      slot.classList.toggle('open');
     });
     updateTocActive();
   }

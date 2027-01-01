@@ -183,6 +183,13 @@
   color: var(--doc-fg);
 }
 
+/* Markdown headings inside a section sit visually below the section heading
+   (h1 = case title, h2 = sections, h3/h4 = authored sub-headings). */
+.doc-section .markdown-body h1 { font-size: 1.3em; }
+.doc-section .markdown-body h2 { font-size: 1.22em; }
+.doc-section .markdown-body h3 { font-size: 1.1em; }
+.doc-section .markdown-body h4 { font-size: 1.02em; }
+
 .muted { color: var(--doc-muted); }
 
 .ref-list { padding-left: 1.4em; margin: 0; }
