@@ -407,8 +407,15 @@
 
   /* ---------- Dashboard ---------- */
 
+  var DEFAULT_HOME = {
+    eyebrow: 'Penetration Testing Reference Library',
+    headline: 'Find the right test case, fast.',
+    subtitle: 'A curated library of reference test cases, organized by engagement type and category. Search by ID, title, or keyword.'
+  };
+
   function renderDashboard() {
     renderNav('dashboard');
+    var home = (LIB.meta && LIB.meta.home && typeof LIB.meta.home === 'object') ? LIB.meta.home : {};
 
     var cards = LIB.engagements.map(function (eng) {
       var cases = 0;
@@ -441,8 +448,26 @@
           '<div class="field"><label for="metaTitle">Library title</label><input id="metaTitle" type="text" value="' + esc(LIB.meta.title || '') + '"></div>' +
           '<div class="field"><label for="metaAuthor">Author / copyright holder</label><input id="metaAuthor" type="text" value="' + esc(LIB.meta.author || '') + '"></div>' +
         '</div>' +
+        '<h3 class="settings-subhead">Home page (index)</h3>' +
+        '<p class="page-sub">Customize the landing page. Leave a field empty to fall back to the default text.</p>' +
+        '<div class="field"><div class="field-head"><label for="homeEyebrow">Eyebrow</label><span class="hint">Small label above the headline</span></div>' +
+        '<input id="homeEyebrow" type="text" maxlength="80" placeholder="' + esc(DEFAULT_HOME.eyebrow) + '" value="' + esc(home.eyebrow || '') + '"></div>' +
+        '<div class="field"><div class="field-head"><label for="homeHeadline">Headline</label><span class="hint">Large hero title</span></div>' +
+        '<input id="homeHeadline" type="text" maxlength="160" placeholder="' + esc(DEFAULT_HOME.headline) + '" value="' + esc(home.headline || '') + '"></div>' +
+        '<div class="field"><div class="field-head"><label for="homeSubtitle">Subtitle</label><span class="hint">Short description under the headline</span></div>' +
+        '<textarea id="homeSubtitle" rows="2" maxlength="400" placeholder="' + esc(DEFAULT_HOME.subtitle) + '">' + esc(home.subtitle || '') + '</textarea></div>' +
+        '<div id="homeIntroHost"></div>' +
+        '<label class="check-row"><input type="checkbox" id="homeShowStats"' + (home.showStats !== false ? ' checked' : '') + '> Show stats (engagement types / categories / test cases) on the home page</label>' +
         '<div style="margin-top:12px"><button class="btn small primary" id="saveMetaBtn" type="button">Save site settings</button></div>' +
       '</div>';
+
+    var introEditor = createMdEditor({
+      label: 'Home intro (optional, Markdown)',
+      hint: 'Rendered in a card below the hero search on the index page',
+      value: home.intro || '',
+      placeholder: 'Welcome to the library…'
+    });
+    $('homeIntroHost').appendChild(introEditor.el);
 
     var openNew = function () { openNewEngagementModal(); };
     if ($('newEngBtn')) $('newEngBtn').addEventListener('click', openNew);
@@ -460,7 +485,17 @@
     });
 
     $('saveMetaBtn').addEventListener('click', function () {
-      var payload = { title: $('metaTitle').value.trim(), author: $('metaAuthor').value.trim() };
+      var payload = {
+        title: $('metaTitle').value.trim(),
+        author: $('metaAuthor').value.trim(),
+        home: {
+          eyebrow: $('homeEyebrow').value.trim(),
+          headline: $('homeHeadline').value.trim(),
+          subtitle: $('homeSubtitle').value.trim(),
+          intro: introEditor.getValue(),
+          showStats: $('homeShowStats').checked
+        }
+      };
       busy(this, 'Saving…', api('/api/meta', 'PUT', payload).then(function (res) {
         applyMutation(res);
         document.title = (LIB.meta.title || 'Test Case Library') + ' — Management';

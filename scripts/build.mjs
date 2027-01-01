@@ -60,12 +60,13 @@ ensureVendor();
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
-// Site shell + assets
+// site shell + assets
 copy('site/index.html', 'index.html');
 copy('site/assets/app.js', 'assets/app.js');
 copy('site/assets/site.css', 'assets/site.css');
 copy('shared/doc.css', 'assets/doc.css');
 copy('shared/render.js', 'assets/render.js');
+copy('shared/theme.js', 'assets/theme.js');
 copy('shared/vendor', 'assets/vendor');
 
 // Data

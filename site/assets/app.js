@@ -393,6 +393,16 @@
     var catCount = countCategories();
     var caseCount = countCases();
 
+    /* Index page content is customizable from the admin (Site settings → Home page). */
+    var home = (lib.meta && lib.meta.home) || {};
+    var eyebrow = String(home.eyebrow || '').trim() || 'Penetration Testing Reference Library';
+    var headline = String(home.headline || '').trim() || 'Find the right test case, fast.';
+    var subtitle = String(home.subtitle || '').trim() || 'A curated library of reference test cases, organized by engagement type and category. Search by ID, title, or keyword.';
+    var showStats = home.showStats !== false;
+    var introHtml = home.intro && String(home.intro).trim()
+      ? '<section class="home-section home-intro"><div class="markdown-body">' + TC.renderMarkdown(home.intro) + '</div></section>'
+      : '';
+
     var cards = '';
     lib.engagements.forEach(function (eng) {
       var cases = 0;
@@ -412,17 +422,19 @@
 
     els.main.innerHTML =
       '<section class="hero"><div class="hero-inner">' +
-      '<p class="eyebrow">Penetration Testing Reference Library</p>' +
-      '<h1>Find the right test case, fast.</h1>' +
-      '<p class="hero-sub">A curated library of reference test cases, organized by engagement type and category. Search by ID, title, or keyword.</p>' +
+      '<p class="eyebrow">' + TC.escapeHtml(eyebrow) + '</p>' +
+      '<h1>' + TC.escapeHtml(headline) + '</h1>' +
+      '<p class="hero-sub">' + TC.escapeHtml(subtitle) + '</p>' +
       '<form class="hero-search" id="heroSearch" role="search">' +
       '<input id="heroSearchInput" type="search" placeholder="Search by test case ID, title, or keyword…" autocomplete="off" spellcheck="false" aria-label="Search test cases">' +
       '<button type="submit">Search</button></form>' +
-      '<div class="stats">' +
-      '<div class="stat"><strong>' + engCount + '</strong><span>engagement type' + (engCount === 1 ? '' : 's') + '</span></div>' +
-      '<div class="stat"><strong>' + catCount + '</strong><span>categor' + (catCount === 1 ? 'y' : 'ies') + '</span></div>' +
-      '<div class="stat"><strong>' + caseCount + '</strong><span>test case' + (caseCount === 1 ? '' : 's') + '</span></div>' +
-      '</div></div></section>' +
+      (showStats ? '<div class="stats">' +
+        '<div class="stat"><strong>' + engCount + '</strong><span>engagement type' + (engCount === 1 ? '' : 's') + '</span></div>' +
+        '<div class="stat"><strong>' + catCount + '</strong><span>categor' + (catCount === 1 ? 'y' : 'ies') + '</span></div>' +
+        '<div class="stat"><strong>' + caseCount + '</strong><span>test case' + (caseCount === 1 ? '' : 's') + '</span></div>' +
+        '</div>' : '') +
+      '</div></section>' +
+      introHtml +
       '<section class="home-section"><h2>Engagement types</h2><div class="eng-grid">' + cards + '</div></section>';
 
     var form = $('heroSearch');

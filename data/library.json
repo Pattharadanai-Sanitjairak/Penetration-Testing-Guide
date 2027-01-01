@@ -1,7 +1,14 @@
 {
   "meta": {
     "title": "Manual Penetration Testing Guide",
-    "author": "Pattharadanai Sanitjairak"
+    "author": "Pattharadanai Sanitjairak",
+    "home": {
+      "eyebrow": "",
+      "headline": "",
+      "subtitle": "",
+      "intro": "",
+      "showStats": true
+    }
   },
   "engagements": [
     {

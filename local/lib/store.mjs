@@ -160,6 +160,21 @@ export class Store {
     input = input || {};
     if ('title' in input) this.lib.meta.title = requireText(input.title, 'Library title');
     if ('author' in input) this.lib.meta.author = str(input.author).trim().slice(0, 120);
+    if ('home' in input) {
+      const h = input.home && typeof input.home === 'object' ? input.home : {};
+      const cur = this.lib.meta.home && typeof this.lib.meta.home === 'object' ? this.lib.meta.home : {};
+      const pick = (key, max) => {
+        const v = key in h ? h[key] : cur[key];
+        return v == null ? '' : String(v).replace(/\r\n/g, '\n').trim().slice(0, max);
+      };
+      this.lib.meta.home = {
+        eyebrow: pick('eyebrow', 80),
+        headline: pick('headline', 160),
+        subtitle: pick('subtitle', 400),
+        intro: pick('intro', 20000),
+        showStats: ('showStats' in h ? Boolean(h.showStats) : cur.showStats !== false)
+      };
+    }
     this.save();
     return { item: this.lib.meta, summary: 'update site settings' };
   }

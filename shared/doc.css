@@ -5,6 +5,7 @@
  */
 
 :root {
+  color-scheme: light;
   --doc-fg: #1f2328;
   --doc-muted: #59636e;
   --doc-border: #d1d9e0;
@@ -14,6 +15,19 @@
   --doc-accent-soft: #ddf4ff;
   --doc-code-bg: rgba(175, 184, 193, 0.2);
   --doc-pre-bg: #f6f8fa;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --doc-fg: #e6edf3;
+  --doc-muted: #9198a1;
+  --doc-border: #30363d;
+  --doc-bg: #0d1117;
+  --doc-subtle: #161b22;
+  --doc-accent: #4493f8;
+  --doc-accent-soft: rgba(56, 139, 253, 0.16);
+  --doc-code-bg: rgba(110, 118, 129, 0.4);
+  --doc-pre-bg: #161b22;
 }
 
 .markdown-body {
@@ -182,7 +196,7 @@
 
 .finding-item {
   padding: 14px 16px;
-  background: #fff;
+  background: var(--doc-bg);
   border: 1px solid var(--doc-border);
   border-left: 4px solid var(--doc-border);
   border-radius: 10px;
@@ -217,3 +231,16 @@
 .finding-item:has(.sev-medium) { border-left-color: #bf8700; }
 .finding-item:has(.sev-low) { border-left-color: #0969da; }
 .finding-item:has(.sev-information) { border-left-color: #8c959f; }
+
+/* Dark-theme severity pills */
+[data-theme="dark"] .severity.sev-critical { color: #ff9492; background: rgba(248, 81, 73, 0.15); border-color: rgba(248, 81, 73, 0.4); }
+[data-theme="dark"] .severity.sev-high { color: #ffab70; background: rgba(219, 109, 40, 0.15); border-color: rgba(219, 109, 40, 0.4); }
+[data-theme="dark"] .severity.sev-medium { color: #e3b341; background: rgba(187, 128, 9, 0.18); border-color: rgba(187, 128, 9, 0.4); }
+[data-theme="dark"] .severity.sev-low { color: #6cb6ff; background: rgba(56, 139, 253, 0.15); border-color: rgba(56, 139, 253, 0.4); }
+[data-theme="dark"] .severity.sev-information { color: #b1bac4; background: rgba(110, 118, 129, 0.25); border-color: rgba(110, 118, 129, 0.4); }
+[data-theme="dark"] .finding-item:has(.sev-critical) { border-left-color: #f85149; }
+[data-theme="dark"] .finding-item:has(.sev-high) { border-left-color: #db6d28; }
+[data-theme="dark"] .finding-item:has(.sev-medium) { border-left-color: #d29922; }
+[data-theme="dark"] .finding-item:has(.sev-low) { border-left-color: #4493f8; }
+[data-theme="dark"] .finding-item:has(.sev-information) { border-left-color: #6e7681; }
+[data-theme="dark"] .ref-list a, [data-theme="dark"] .markdown-body a { color: var(--doc-accent); }

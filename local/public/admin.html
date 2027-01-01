@@ -4,6 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Test Case Library — Management</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tc-theme');
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="/shared/doc.css">
   <link rel="stylesheet" href="/admin.css">
 </head>
@@ -21,6 +32,7 @@
       <span class="cfg-chip" id="cfgGit" title="GitHub repository"></span>
       <span class="cfg-chip" id="syncChip" title="GitHub sync status">…</span>
       <button class="btn small ghost" id="pushBtn" title="Commit local saves and push them to GitHub">Push to GitHub</button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode">🌙</button>
     </div>
   </header>
 
@@ -35,6 +47,7 @@
 
   <script src="/shared/vendor/marked.umd.js"></script>
   <script src="/shared/vendor/purify.min.js"></script>
+  <script src="/shared/theme.js"></script>
   <script src="/shared/render.js"></script>
   <script src="/shared/diff.js"></script>
   <script src="/admin.js"></script>

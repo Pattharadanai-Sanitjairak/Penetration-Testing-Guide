@@ -351,6 +351,15 @@ a { color: inherit; text-decoration: none; }
 .stat span { font-size: 12.5px; color: var(--doc-muted); }
 
 .home-section { max-width: 960px; }
+
+.home-intro {
+  max-width: 880px;
+  margin: 0 0 34px;
+  padding: 22px 28px;
+  background: #fbfcfd;
+  border: 1px solid var(--doc-border);
+  border-radius: 12px;
+}
 .home-section > h2 {
   margin: 0 0 16px;
   font-size: 13px;
@@ -457,7 +466,7 @@ a { color: inherit; text-decoration: none; }
 /* heading anchors must clear the sticky top bar */
 .doc-page h2, .doc-page h3, .doc-page h4 { scroll-margin-top: 76px; }
 
-.export-btn {
+.btn.export-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -470,7 +479,7 @@ a { color: inherit; text-decoration: none; }
   border-radius: 8px;
   transition: background .15s, border-color .15s;
 }
-.export-btn:hover { background: #b9f2c8; border-color: rgba(26, 127, 55, 0.55); }
+.btn.export-btn:hover { background: #b9f2c8; border-color: rgba(26, 127, 55, 0.55); }
 .export-icon { font-size: 13px; line-height: 1; }
 
 .cat-grid {
@@ -632,6 +641,73 @@ a { color: inherit; text-decoration: none; }
   background: #fbfcfd;
 }
 .footer-right { font-weight: 500; }
+
+/* ---------- Theme toggle ---------- */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--doc-fg);
+  background: #fff;
+  border: 1px solid var(--doc-border);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.theme-toggle:hover { background: var(--doc-subtle); }
+
+/* ---------- Dark theme ---------- */
+
+[data-theme="dark"] body { background: var(--doc-bg); }
+[data-theme="dark"] .topbar { background: rgba(13, 17, 23, 0.92); }
+[data-theme="dark"] .sidebar-toggle,
+[data-theme="dark"] .theme-toggle,
+[data-theme="dark"] .eng-select select { background: #161b22; color: var(--doc-fg); }
+[data-theme="dark"] .sidebar { background: #0d1117; }
+[data-theme="dark"] .tree-group > summary:hover,
+[data-theme="dark"] .tree-cat > summary:hover,
+[data-theme="dark"] .tree-link:hover { background: rgba(110, 118, 129, 0.18); }
+[data-theme="dark"] .tree-cat > summary { color: #c9d1d9; }
+[data-theme="dark"] .tree-link { color: #9198a1; }
+[data-theme="dark"] .tree-link:hover { color: var(--doc-fg); }
+[data-theme="dark"] .tree-link.active { background: var(--doc-accent-soft); color: var(--doc-accent); }
+[data-theme="dark"] .search-wrap input { background-color: #0d1117; color: var(--doc-fg); }
+[data-theme="dark"] .search-wrap input:focus { background-color: #161b22; }
+[data-theme="dark"] .search-dropdown { background: #161b22; box-shadow: 0 12px 32px rgba(1, 4, 9, 0.6); }
+[data-theme="dark"] .sd-item:hover,
+[data-theme="dark"] .sd-all:hover { background: rgba(110, 118, 129, 0.18); }
+[data-theme="dark"] .hero {
+  background:
+    radial-gradient(1000px 340px at 12% -10%, rgba(56, 139, 253, 0.16), transparent 62%),
+    radial-gradient(800px 300px at 92% 0%, rgba(46, 160, 67, 0.14), transparent 60%),
+    #0d1117;
+}
+[data-theme="dark"] .hero-search input { background-color: #161b22; color: var(--doc-fg); }
+[data-theme="dark"] .hero-search input:focus { background-color: #161b22; }
+[data-theme="dark"] .eng-card,
+[data-theme="dark"] .cat-card,
+[data-theme="dark"] .case-row,
+[data-theme="dark"] .search-result { background: #161b22; }
+[data-theme="dark"] .case-row:hover { background: #1c2128; }
+[data-theme="dark"] .code-chip { background: #21262d; }
+[data-theme="dark"] .search-page-form input { background: #161b22; color: var(--doc-fg); }
+[data-theme="dark"] .sr-snippet { color: #c9d1d9; }
+[data-theme="dark"] .sr-snippet mark,
+[data-theme="dark"] .sd-item mark,
+[data-theme="dark"] .sr-title mark { background: rgba(187, 128, 9, 0.45); color: #e6edf3; }
+[data-theme="dark"] .crumbs-sep { color: #484f58; }
+[data-theme="dark"] .btn.export-btn { color: #3fb950; background: rgba(46, 160, 67, 0.15); border-color: rgba(46, 160, 67, 0.4); }
+[data-theme="dark"] .btn.export-btn:hover { background: rgba(46, 160, 67, 0.25); }
+[data-theme="dark"] .btn { background: #161b22; color: var(--doc-fg); }
+[data-theme="dark"] .btn.primary { color: #fff; background: var(--doc-accent); border-color: var(--doc-accent); }
+[data-theme="dark"] .pager-link { background: #161b22; }
+[data-theme="dark"] .footer { background: #0d1117; }
+[data-theme="dark"] .home-intro { background: #161b22; }
 
 /* ---------- Responsive ---------- */
 
