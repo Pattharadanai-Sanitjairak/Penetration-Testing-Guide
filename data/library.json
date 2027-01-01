@@ -16,7 +16,7 @@
       "code": "WAPT",
       "name": "Web Application Penetration Testing",
       "about": "Web Application ถือเป็นหนึ่งใน Attack Surface ที่พบได้บ่อยที่สุดในการทำงานด้าน Cybersecurity ทำให้ผู้ปฏิบัติงานด้าน Penetration Testing มีโอกาสเกี่ยวข้องกับ Web Application Engagement อยู่เป็นประจำ โดยอาจประเมินได้ว่าประมาณ 80–90% ของ Engagement มีความเกี่ยวข้องกับ Web Application ไม่ทางตรงก็ทางอ้อม เช่น Mobile Application และ Thick-client Application ที่สื่อสารกับ Backend ผ่าน HTTP/HTTPS รวมถึง REST API, GraphQL API และ Web Services ต่าง ๆ\n\nแม้ปัจจุบันจะมีการนำ AI เข้ามาช่วยในการทดสอบเจาะระบบมากขึ้น แต่การมี Knowledge Base ที่รวบรวม Test Case และเทคนิคการทดสอบไว้อย่างเป็นระบบยังคงมีความสำคัญ โดยสามารถใช้เป็น Reference สำหรับ Manual Testing ในกรณีที่ AI ไม่สามารถใช้งานได้ ใช้ตรวจสอบและ Verify ผลลัพธ์จาก AI รวมถึงตรวจสอบ Test Coverage ว่าการทดสอบครอบคลุม Attack Surface และ Vulnerability ที่เกี่ยวข้องแล้วหรือไม่\n\nGuide ฉบับนี้จึงจัดทำขึ้นเพื่อรวบรวม Methodology, Testing Procedures, Attack Techniques, Payloads, Verification Methods และ Remediation Guidelines โดยออกแบบให้สามารถนำไปใช้ได้ทั้งในการทำ Manual Penetration Testing และต่อยอดเป็น Knowledge Base สำหรับ AI-Assisted Penetration Testing ในอนาคต\n\nTest Case ภายใน Guide ฉบับนี้จะอ้างอิงแนวทางและมาตรฐานจาก OWASP Top 10 และ OWASP Web Security Testing Guide (WSTG) เป็นหลัก โดยนำมาผนวกรวมกับประสบการณ์และเทคนิคจากการปฏิบัติงานจริงของผู้ทดสอบระบบ เพื่อให้ครอบคลุมทั้งกรณีการทดสอบตามมาตรฐานและสถานการณ์เฉพาะที่อาจพบได้ในการทำ Penetration Testing จริง โดยแต่ละ Test Case จะถูกออกแบบให้สามารถนำไปปฏิบัติ ตรวจสอบ และทำซ้ำได้อย่างเป็นระบบ",
-      "caseCount": 6,
+      "caseCount": 17,
       "categories": [
         {
           "id": "5ceef0b3-27cd-413e-bdc3-641e196366fe",
@@ -29,8 +29,8 @@
           "id": "15743340-e45f-4e05-8ae3-09bb40c51486",
           "code": "CFDM",
           "name": "Configuration and Deployment Management",
-          "description": "",
-          "caseCount": 0
+          "description": "หมวด Configuration and Deployment Management มุ่งตรวจสอบการตั้งค่าของ Web Server, Application Server, Reverse Proxy, Cloud และกระบวนการ Deploy เพื่อหา Security Misconfiguration, ข้อมูลรั่วไหล และช่องโหว่เชิงโครงสร้างนอกเหนือจาก Source Code และ Logic ของ Application ภายใน Scope",
+          "caseCount": 11
         },
         {
           "id": "80e45538-19a5-4b99-8309-64323a1b380d",
