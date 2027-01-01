@@ -32,6 +32,15 @@ npm run admin       # local management app on http://127.0.0.1:4310
 
 `npm run admin` creates `config.json` from `config.example.json` on first run.
 
+### Windows launchers (.bat)
+
+From the project root (double-click in Explorer or run from cmd):
+
+- `start-admin.bat` — checks Node, installs dependencies on first run, reads the port from `config.json` (default 4310), starts the local management app and opens it in your default browser.
+- `start-preview.bat` — builds `dist/` from the current library, then serves the static site preview on `http://127.0.0.1:4320` and opens it.
+
+Notes: closing the console window (or Ctrl+C) stops the server. Set `TC_NO_BROWSER=1` first to skip the browser auto-open; the underlying Node commands accept `--open` for the same behavior (`node local/server.mjs --open`, `node scripts/serve-dist.mjs --open`). Both scripts `cd` to their own folder, so a shortcut can point at them from anywhere.
+
 ## One-time GitHub Pages setup
 
 1. Create a GitHub repository (public for free Pages, or private on a plan that allows it).
@@ -120,6 +129,8 @@ Available in the engagement, category and test-case editors.
 | Command | Purpose |
 |---|---|
 | `npm run admin` | start the local management app on `127.0.0.1:4310` |
+| `start-admin.bat` | Windows: one-click start of the local management app (opens browser) |
+| `start-preview.bat` | Windows: build static site + open the local preview |
 | `npm run build` | build `dist/` from `data/library.json` + `site/` + `shared/` |
 | `npm run preview` | build, then serve `dist/` on `127.0.0.1:4320` |
 | `npm run seed` | overwrite `data/library.json` with the sample library |

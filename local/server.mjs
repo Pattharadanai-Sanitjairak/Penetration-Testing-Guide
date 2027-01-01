@@ -7,6 +7,7 @@
  */
 import express from 'express';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { Store, HttpError } from './lib/store.mjs';
@@ -115,6 +116,27 @@ app.use((err, req, res, next) => {
 
 const port = Number(config.port || 4310);
 app.listen(port, '127.0.0.1', () => {
-  console.log(`Local management app: http://127.0.0.1:${port}`);
+  const url = `http://127.0.0.1:${port}/`;
+  console.log(`Local management app: ${url}`);
   console.log(`Config: ${configPath}`);
+  if (process.argv.includes('--open') && process.env.TC_NO_BROWSER !== '1' && !config.noBrowser) {
+    openBrowser(url);
+  }
 });
+
+/* Open a URL in the user's default browser (used by start-admin.bat --open). */
+function openBrowser(url) {
+  try {
+    const cmd = process.platform === 'win32'
+      ? ['cmd', ['/c', 'start', '', url]]
+      : process.platform === 'darwin'
+        ? ['open', [url]]
+        : ['xdg-open', [url]];
+    const child = spawn(cmd[0], cmd[1], { stdio: 'ignore', detached: true, windowsHide: true });
+    child.on('error', () => { console.log('Could not open a browser automatically — open ' + url + ' manually.'); });
+    child.unref();
+    console.log('Opening in your default browser…');
+  } catch (e) {
+    console.log('Could not open a browser automatically — open ' + url + ' manually.');
+  }
+}
