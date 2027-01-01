@@ -1,0 +1,126 @@
+# Pentest Test Case Reference Library
+
+A penetration-testing test-case reference library split into two parts:
+
+1. **Static reference site** (read-only) — plain HTML/CSS/JS built from `data/library.json`, deployed to **GitHub Pages** by a GitHub Actions workflow. No server, no hosting cost.
+2. **Local management app** — runs on `http://127.0.0.1:4310` (no login, localhost only). Full CRUD for engagement types, categories and test cases, Markdown editors with a live preview that mirrors the published page, a DeepSeek **AI Check & Review** workflow on every editor, and a git commit/push on save that triggers the Pages redeploy.
+
+All content in the library is generic reference methodology (no customer data, no real findings).
+
+## Repo layout
+
+```
+data/library.json          the whole library (engagements → categories → test cases)
+site/                      static site source (index.html, app.js, site.css)
+shared/                    shared between site + admin: render.js (Markdown), diff.js, doc.css, vendor/
+local/                     local management app: server.mjs, lib/{store,sync,ai}.mjs, public/ (admin UI)
+scripts/                   build.mjs (builds dist/), seed.mjs (sample data), vendor.mjs, serve-dist.mjs
+.github/workflows/pages.yml   build + deploy dist/ to GitHub Pages on push to main
+config.example.json        template for config.json (which is gitignored)
+dist/                      build output (gitignored; produced by GitHub Actions)
+```
+
+## Quick start (local)
+
+```bash
+npm install
+npm run seed        # optional: reset data/library.json to the sample content
+npm run build       # builds the static site into dist/
+npm run preview     # static site preview on http://127.0.0.1:4320
+npm run admin       # local management app on http://127.0.0.1:4310
+```
+
+`npm run admin` creates `config.json` from `config.example.json` on first run.
+
+## One-time GitHub Pages setup
+
+1. Create a GitHub repository (public for free Pages, or private on a plan that allows it).
+2. Push this project to it:
+   ```bash
+   git remote add origin https://github.com/<owner>/<repo>.git
+   git push -u origin main
+   ```
+3. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+4. The workflow runs on the first push and publishes `https://<owner>.github.io/<repo>/`.
+5. Edit `config.json` so the local app can push for you:
+   - `github.owner`, `github.repo`, `github.branch` (default `main`)
+   - `github.repoPath` — absolute path to this working copy
+   - `github.token` — optional fine-grained PAT with **Contents: Read and write** on this repo (leave empty to rely on your git credential helper / SSH remote)
+   - `github.autoPush` — `true` (default) pushes on every save; `false` only commits locally
+
+Every later save in the admin app commits `data/library.json` and pushes to `main`; the workflow rebuilds and redeploys the site.
+
+## Configuration (`config.json`, gitignored)
+
+```json
+{
+  "port": 4310,
+  "github": {
+    "repoPath": "D:/path/to/this/repo",
+    "remote": "origin",
+    "branch": "main",
+    "owner": "your-github-username",
+    "repo": "test-case-navigation",
+    "token": "",
+    "autoPush": true,
+    "commitMessagePrefix": "content: "
+  },
+  "deepseek": {
+    "apiKey": "sk-…",
+    "baseUrl": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "temperature": 0.2,
+    "maxTokens": 4096
+  }
+}
+```
+
+Restart `npm run admin` after editing `config.json`. The token is only used on the `git push` command line and is scrubbed from any error surfaced to the UI or logs.
+
+## Hierarchy and ID format
+
+- Multiple engagement types, each with an **About This** section (rendered as category 0 on the site) and any number of custom categories.
+- Test case IDs are derived, never stored: `XXXX-YYYY-1234`
+  - `XXXX` engagement code (4 chars, A–Z/0–9)
+  - `YYYY` category code (4 chars, A–Z/0–9)
+  - `1234` auto-incrementing running number per category (0-padded), never reused after deletion
+- Editing an engagement or category code rewrites the matching segment of every ID in it automatically (the editor warns how many IDs are affected).
+
+## Static site (GitHub Pages)
+
+- Top bar: engagement dropdown, keyword search with live dropdown, brand link.
+- Index page: large search bar, engagement/category/test-case stats, engagement cards.
+- Sidebar tree: engagements → **About This** → categories → test cases, with the active page highlighted.
+- Category pages list their test cases; test case pages show Test Objectives, How to Test and References with previous/next paging.
+- Hash routes: `#/`, `#/e/<ENG>`, `#/c/<ENG>/<CAT>`, `#/t/<ID>`, `#/search?q=…`
+- Footer: `© <year> <author>` + library title (both editable in the admin dashboard under "Site settings").
+- Markdown is rendered with `marked` (GFM) and sanitized with `DOMPurify`; links open in a new tab.
+
+## Local management app
+
+- Dashboard: engagement cards, create/delete engagement types, site settings (title, author).
+- Engagement editor: name, code, About This Markdown editor (split view with live preview), category list.
+- Category editor: name, code, description Markdown editor, test case list, add/delete test cases.
+- Test case editor: auto ID badge, title, **Test Objectives** and **How to Test** Markdown editors (live preview per field), structured **References** rows (Title, URL, Author, Date — add/remove), plus a **GitHub page preview** panel on the right that renders the full published page and updates as you type.
+- Every save persists `data/library.json` atomically, then commits and pushes (see above). The toast reports whether the push succeeded or failed; a failed push never loses the local save.
+- "Push to GitHub" in the top bar commits any pending content change and pushes manually.
+
+## DeepSeek AI Check & Review
+
+Available in the engagement, category and test-case editors.
+
+1. Click **✨ AI Check & Review** — the current draft is sent to `POST {baseUrl}/chat/completions` (default `https://api.deepseek.com/chat/completions`) using the configured model.
+2. The model checks clarity, technical accuracy, Markdown formatting, missing steps and reference quality, and returns JSON: review notes plus **only the fields it proposes to change**.
+3. The panel shows the Markdown review notes and, for each proposed field, a line diff (red = removed, green = added; unchanged runs are collapsed). References are diffed as `Title | URL | Author | Date` lines.
+4. **Approve changes** applies the proposed edits into the form draft (nothing is saved yet — click **Save** afterwards). **Cancel** discards them and leaves the draft untouched.
+5. If the model proposes no edits, the panel says so and only offers Close.
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run admin` | start the local management app on `127.0.0.1:4310` |
+| `npm run build` | build `dist/` from `data/library.json` + `site/` + `shared/` |
+| `npm run preview` | build, then serve `dist/` on `127.0.0.1:4320` |
+| `npm run seed` | overwrite `data/library.json` with the sample library |
+| `npm run vendor` | copy `marked` + `DOMPurify` browser bundles into `shared/vendor/` |
