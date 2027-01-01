@@ -10,15 +10,31 @@ All content in the library is generic reference methodology (no customer data, n
 ## Repo layout
 
 ```
-data/library.json          the whole library (engagements → categories → test cases)
+data/library.json          library INDEX: meta + engagements/categories metadata (no test cases)
+data/engagements/<ENG>/<CAT>.json   test cases of one category (one JSON per category)
 site/                      static site source (index.html, app.js, site.css)
-shared/                    shared between site + admin: render.js (Markdown), diff.js, doc.css, vendor/
-local/                     local management app: server.mjs, lib/{store,sync,ai}.mjs, public/ (admin UI)
-scripts/                   build.mjs (builds dist/), exports.mjs (Excel checklist per engagement), seed.mjs, vendor.mjs, serve-dist.mjs
+shared/                    shared between site + admin: render.js (Markdown), diff.js, theme.js, doc.css, vendor/
+local/                     local management app: server.mjs, lib/{store,sync,ai,library-fs}.mjs, public/ (admin UI)
+scripts/                   build.mjs (builds dist/ + search index), exports.mjs (Excel per engagement), seed.mjs, vendor.mjs, serve-dist.mjs
 .github/workflows/pages.yml   build + deploy dist/ to GitHub Pages on push to main
 config.example.json        template for config.json (which is gitignored)
 dist/                      build output (gitignored; produced by GitHub Actions) — includes exports/<ENG>.xlsx
 ```
+
+### Data layout & performance
+
+The library is split so a visitor never downloads the whole dataset:
+
+| File | Contents | Loaded when |
+|---|---|---|
+| `data/library.json` | meta + engagements + categories metadata (`caseCount`, descriptions, About This) — **no test cases** | every page (the index) |
+| `data/engagements/<ENG>/<CAT>.json` | full test cases of one category | category or test-case page (cached; sidebar hover prefetches) |
+| `dist/data/search.json` (built, not in `data/`) | compact search entries: ID, title, eng/cat, ≤1200-char plain-text digest per case | first time you search |
+
+- Home and engagement pages read only the index (grows with the number of engagements/categories, not cases).
+- Opening a test case fetches only its category JSON — e.g. an empty category file is ~60 bytes vs ~43 KB for the big one; the old single 51 KB `library.json` is now a 9 KB index plus per-category files.
+- Search index is generated at build time and fetched lazily on the first search keystroke / search page visit.
+- The admin keeps the full library in memory (local only); every save rewrites the index plus each category file atomically and deletes files for removed categories. `Push to GitHub` commits the whole `data/` tree; legacy single-file `data/library.json` is still readable and converts on first save.
 
 ## Quick start (local)
 
