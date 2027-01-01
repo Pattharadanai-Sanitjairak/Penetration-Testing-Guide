@@ -1,5 +1,42 @@
 {
   "engCode": "WAPT",
   "catCode": "AUTZ",
-  "cases": []
+  "cases": [
+    {
+      "id": "f9db70bf-b12d-4fdf-b478-4734e9a87fa8",
+      "number": 1,
+      "title": "Testing for Directory Traversal File Include",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "f93d461e-d3e5-4bd0-ad4f-a6d399427920",
+      "number": 2,
+      "title": "Testing for Bypassing Authorization Schema",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "3b51f7f1-d0f7-4656-a493-bd5265043e04",
+      "number": 3,
+      "title": "Testing for Privilege Escalation",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "f114719e-6788-493c-af46-12ed4579c5e6",
+      "number": 4,
+      "title": "Testing for Insecure Direct Object References",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    }
+  ]
 }

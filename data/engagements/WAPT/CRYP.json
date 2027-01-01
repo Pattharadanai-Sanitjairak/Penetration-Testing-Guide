@@ -1,5 +1,42 @@
 {
   "engCode": "WAPT",
   "catCode": "CRYP",
-  "cases": []
+  "cases": [
+    {
+      "id": "0c9a19f8-27f4-48ce-b615-c98817bed853",
+      "number": 1,
+      "title": "Testing for Weak Transport Layer Security",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "d5a0aab3-fb15-4144-96d2-751451d6ceda",
+      "number": 2,
+      "title": "Testing for Padding Oracle",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "4725912d-5783-40a2-8765-1c88f573e52a",
+      "number": 3,
+      "title": "Testing for Sensitive Information Sent via Unencrypted Channels",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "102d70ae-8443-478c-a450-ee26051724d5",
+      "number": 4,
+      "title": "Testing for Weak Encryption",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    }
+  ]
 }

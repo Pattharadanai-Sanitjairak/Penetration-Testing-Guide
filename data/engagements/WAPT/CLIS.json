@@ -1,5 +1,96 @@
 {
   "engCode": "WAPT",
   "catCode": "CLIS",
-  "cases": []
+  "cases": [
+    {
+      "id": "4ae29bbf-e5e1-44ec-8606-f1769e85c228",
+      "number": 1,
+      "title": "Testing for Client-Side Code Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "69f2bc7b-fe67-428e-a143-922ade47e2f4",
+      "number": 2,
+      "title": "Testing for Open Redirection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "2ec85312-428d-4127-ae6a-e7b392f99efe",
+      "number": 3,
+      "title": "Testing for Client-Side Resource Manipulation",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "3322cd92-a5e8-4596-a89a-0d96d8a1f979",
+      "number": 4,
+      "title": "Testing for Cross Origin Resource Sharing",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "eab0c378-425e-4fdb-b19d-a5f3279e10ab",
+      "number": 5,
+      "title": "Testing for Cross Site Flashing",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "d08043e6-11be-4a8d-8672-687a612b01dd",
+      "number": 6,
+      "title": "Testing for Clickjacking",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "2141c9ef-e443-4811-9b18-f3ec26d0a0e8",
+      "number": 7,
+      "title": "Testing WebSockets",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "aa900b7b-ae99-4b4e-bb34-24b5204c41c3",
+      "number": 8,
+      "title": "Testing Web Messaging",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "3dc576ab-a04f-4e83-87d6-dd3d6618c7b1",
+      "number": 9,
+      "title": "Testing Browser Storage",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "acb9d8b0-22ad-44fe-8b79-1e0c54917013",
+      "number": 10,
+      "title": "Testing for Reverse Tabnabbing",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    }
+  ]
 }

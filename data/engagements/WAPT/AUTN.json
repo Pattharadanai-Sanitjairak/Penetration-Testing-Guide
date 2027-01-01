@@ -1,5 +1,96 @@
 {
   "engCode": "WAPT",
   "catCode": "AUTN",
-  "cases": []
+  "cases": [
+    {
+      "id": "26186d51-430a-4ed1-bc8c-d1fc567ba54f",
+      "number": 1,
+      "title": "Testing for Weak or Default Credentials",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "19703d3a-f707-41cd-baf3-569b56a5173e",
+      "number": 2,
+      "title": "Testing for Weak Lock Out Mechanism",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "53cceba7-d711-4cd4-8c85-e3bf9f062820",
+      "number": 3,
+      "title": "Testing for Bypassing Authentication Schema",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "c6dedbf9-12e7-45f6-bd02-4069c1e026bb",
+      "number": 4,
+      "title": "Testing for Vulnerable Remember Password",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "69cae4ef-c735-4fac-ad3e-c0b5f46369fa",
+      "number": 5,
+      "title": "Testing for Browser Cache Weakness",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "1b4061c6-9e2f-49ea-b0e4-b82d2952c827",
+      "number": 6,
+      "title": "Testing for Weak Password Policy",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "3fe81cec-8b08-48b4-a87f-453eb61c3366",
+      "number": 7,
+      "title": "Testing for Weak Security Question Answer",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "32b257d2-02f2-4f05-8dd7-07f6d325b84d",
+      "number": 8,
+      "title": "Testing for Weak Password Change or Reset Functionalities",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "5d0f771c-f1c1-4b62-8d0f-490f71cb3ade",
+      "number": 9,
+      "title": "Testing for Weak Authentication in Alternative Channel",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "805e12a6-c36e-4c54-82b9-82edc908a710",
+      "number": 10,
+      "title": "Testing for Multi-Factor Authentication",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    }
+  ]
 }

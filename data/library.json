@@ -16,7 +16,7 @@
       "code": "WAPT",
       "name": "Web Application Penetration Testing",
       "about": "Web Application ถือเป็นหนึ่งใน Attack Surface ที่พบได้บ่อยที่สุดในการทำงานด้าน Cybersecurity ทำให้ผู้ปฏิบัติงานด้าน Penetration Testing มีโอกาสเกี่ยวข้องกับ Web Application Engagement อยู่เป็นประจำ โดยอาจประเมินได้ว่าประมาณ 80–90% ของ Engagement มีความเกี่ยวข้องกับ Web Application ไม่ทางตรงก็ทางอ้อม เช่น Mobile Application และ Thick-client Application ที่สื่อสารกับ Backend ผ่าน HTTP/HTTPS รวมถึง REST API, GraphQL API และ Web Services ต่าง ๆ\n\nแม้ปัจจุบันจะมีการนำ AI เข้ามาช่วยในการทดสอบเจาะระบบมากขึ้น แต่การมี Knowledge Base ที่รวบรวม Test Case และเทคนิคการทดสอบไว้อย่างเป็นระบบยังคงมีความสำคัญ โดยสามารถใช้เป็น Reference สำหรับ Manual Testing ในกรณีที่ AI ไม่สามารถใช้งานได้ ใช้ตรวจสอบและ Verify ผลลัพธ์จาก AI รวมถึงตรวจสอบ Test Coverage ว่าการทดสอบครอบคลุม Attack Surface และ Vulnerability ที่เกี่ยวข้องแล้วหรือไม่\n\nGuide ฉบับนี้จึงจัดทำขึ้นเพื่อรวบรวม Methodology, Testing Procedures, Attack Techniques, Payloads, Verification Methods และ Remediation Guidelines โดยออกแบบให้สามารถนำไปใช้ได้ทั้งในการทำ Manual Penetration Testing และต่อยอดเป็น Knowledge Base สำหรับ AI-Assisted Penetration Testing ในอนาคต\n\nTest Case ภายใน Guide ฉบับนี้จะอ้างอิงแนวทางและมาตรฐานจาก OWASP Top 10 และ OWASP Web Security Testing Guide (WSTG) เป็นหลัก โดยนำมาผนวกรวมกับประสบการณ์และเทคนิคจากการปฏิบัติงานจริงของผู้ทดสอบระบบ เพื่อให้ครอบคลุมทั้งกรณีการทดสอบตามมาตรฐานและสถานการณ์เฉพาะที่อาจพบได้ในการทำ Penetration Testing จริง โดยแต่ละ Test Case จะถูกออกแบบให้สามารถนำไปปฏิบัติ ตรวจสอบ และทำซ้ำได้อย่างเป็นระบบ",
-      "caseCount": 17,
+      "caseCount": 95,
       "categories": [
         {
           "id": "5ceef0b3-27cd-413e-bdc3-641e196366fe",
@@ -37,70 +37,70 @@
           "code": "IDEN",
           "name": "Identity Management Testing",
           "description": "",
-          "caseCount": 0
+          "caseCount": 5
         },
         {
           "id": "12cb827b-ef92-4d2e-a8c1-7756e5c38562",
           "code": "AUTN",
           "name": "Authentication",
           "description": "",
-          "caseCount": 0
+          "caseCount": 10
         },
         {
           "id": "00cd00fd-7e4f-402b-b45f-63e6844f575f",
           "code": "AUTZ",
           "name": "Authorization",
           "description": "",
-          "caseCount": 0
+          "caseCount": 4
         },
         {
           "id": "f27b7964-9632-4357-8d44-f6fcffc6eae8",
           "code": "SESS",
           "name": "Session Management",
           "description": "",
-          "caseCount": 0
+          "caseCount": 10
         },
         {
           "id": "237b6d6f-bd5f-4bc4-81b8-7f4765aac180",
           "code": "INPV",
           "name": "Input Validation",
           "description": "",
-          "caseCount": 0
+          "caseCount": 21
         },
         {
           "id": "b896078f-7b4d-47ea-b2de-a0dbc3a0f0f2",
           "code": "ERRO",
           "name": "Error Handling",
           "description": "",
-          "caseCount": 0
+          "caseCount": 1
         },
         {
           "id": "688c5dd1-1408-4ffe-80e0-9670bf930642",
           "code": "CRYP",
           "name": "Cryptography",
           "description": "",
-          "caseCount": 0
+          "caseCount": 4
         },
         {
           "id": "69f2e2c1-3140-46f8-8949-fe5fe2932715",
           "code": "BSLO",
           "name": "Business Logic",
           "description": "",
-          "caseCount": 0
+          "caseCount": 9
         },
         {
           "id": "4b89494f-5a1b-403a-a5f1-bf6154eaaf0d",
           "code": "CLIS",
           "name": "Client-Side",
           "description": "",
-          "caseCount": 0
+          "caseCount": 10
         },
         {
           "id": "adff5caf-6d34-4934-b894-625814242286",
           "code": "APIT",
           "name": "API Testing",
           "description": "",
-          "caseCount": 0
+          "caseCount": 4
         }
       ]
     }

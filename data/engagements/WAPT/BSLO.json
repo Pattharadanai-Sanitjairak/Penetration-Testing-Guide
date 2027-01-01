@@ -1,5 +1,87 @@
 {
   "engCode": "WAPT",
   "catCode": "BSLO",
-  "cases": []
+  "cases": [
+    {
+      "id": "1db6a4c9-568f-4b29-9911-48ec58c80379",
+      "number": 1,
+      "title": "Test Business Logic Data Validation",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "1fb414bf-56e1-4bc8-b332-f16d58a29c3b",
+      "number": 2,
+      "title": "Test Missing or Broken Anti Automation (Captcha)",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "ea41a4f5-7fc8-4ae2-94ac-d6663d6762ef",
+      "number": 3,
+      "title": "Test Ability to Forge Requests",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "111e7600-f436-433c-8870-9537f73f0f7b",
+      "number": 4,
+      "title": "Test for Process timing & Race Condition",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "ae538737-4509-4b7d-89e4-00aafe689231",
+      "number": 5,
+      "title": "Test Number of Times a Function Can be Used Limits",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "140def6c-297b-47c8-b2ef-300fb3f12985",
+      "number": 6,
+      "title": "Testing for the Circumvention of Work Flows",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "c38538af-a11d-466e-86b4-54447549505e",
+      "number": 7,
+      "title": "Test Defense Against Application Misuse",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "8da27c48-2d24-4735-bba1-b156a41a0618",
+      "number": 8,
+      "title": "Testing for File Upload Functionality",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "997eb09b-934e-48b8-8d21-2e3963ccc998",
+      "number": 9,
+      "title": "Test Payment Functionality",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    }
+  ]
 }

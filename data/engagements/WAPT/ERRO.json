@@ -1,5 +1,15 @@
 {
   "engCode": "WAPT",
   "catCode": "ERRO",
-  "cases": []
+  "cases": [
+    {
+      "id": "0dd54f45-059c-4aec-a99a-64051c21f2b9",
+      "number": 1,
+      "title": "Testing for Improper Error Handling",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    }
+  ]
 }

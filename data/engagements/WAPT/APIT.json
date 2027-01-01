@@ -1,5 +1,42 @@
 {
   "engCode": "WAPT",
   "catCode": "APIT",
-  "cases": []
+  "cases": [
+    {
+      "id": "48aec472-8f52-416b-9594-e2909aabf5aa",
+      "number": 1,
+      "title": "Testing for GraphQL",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "fd50667d-8d5d-4cca-814e-183de1856835",
+      "number": 2,
+      "title": "Testing for Webhooks",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "8fca0576-14e2-4a63-8417-99434436d4b4",
+      "number": 3,
+      "title": "Testing for gRPC",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "5e2aa06b-2eb1-43cd-b62c-e0de37d70636",
+      "number": 4,
+      "title": "Testing for MCP Endpoints",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    }
+  ]
 }

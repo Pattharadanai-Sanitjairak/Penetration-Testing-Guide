@@ -1,5 +1,195 @@
 {
   "engCode": "WAPT",
   "catCode": "INPV",
-  "cases": []
+  "cases": [
+    {
+      "id": "1bcfeeca-dc73-47f4-869f-67a60c6e1176",
+      "number": 1,
+      "title": "Testing for JavaScript-Based Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "4b870591-dd60-4e71-a7fe-adf1afc7fb36",
+      "number": 2,
+      "title": "Testing for HTML Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "cce3d335-5dbe-45f4-b8f6-e43dafcf3c47",
+      "number": 3,
+      "title": "Testing for HTTP Parameter Pollution",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "dbff4c11-7439-4f7f-954a-ae5f7d5652ea",
+      "number": 4,
+      "title": "Testing for SQL & NoSQL Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "97c6c99f-50d7-4562-a02e-f04371980a0d",
+      "number": 5,
+      "title": "Testing for LDAP Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "985b1de8-babd-4e55-b73e-0f36c249e4d2",
+      "number": 6,
+      "title": "Testing for XML-Based Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "e819d0d8-f5d1-46ed-a183-ffc3dfcd2553",
+      "number": 7,
+      "title": "Testing for SSI Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "00a6bd5f-20dc-4350-a2c4-87dd859c5b91",
+      "number": 8,
+      "title": "Testing for IMAP SMTP Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "c4a57a59-7e29-4382-8092-26ac9be2bc00",
+      "number": 9,
+      "title": "Testing for Code Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "f8013a2b-e0a7-4832-952a-e200f06b2e86",
+      "number": 10,
+      "title": "Testing for Command Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "4d5b2faf-0f8e-4925-b86c-00b8be6779ee",
+      "number": 11,
+      "title": "Testing for Format String Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "26fad31d-204f-4b2f-a35c-ad63bd8324da",
+      "number": 12,
+      "title": "Testing for Incubated Vulnerability",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "6a673d59-ae2c-4081-940d-050635d62582",
+      "number": 13,
+      "title": "Testing for HTTP Splitting Smuggling",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "5638487b-dd33-4163-b3a3-5f5f4e919ca0",
+      "number": 14,
+      "title": "Testing for HTTP Incoming Requests",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "3c71307f-3512-43c7-9e59-7affbe8c2f1d",
+      "number": 15,
+      "title": "Testing for Host Header Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "7e4c075f-0c2e-4f8e-8b05-8b2ac81310e9",
+      "number": 16,
+      "title": "Testing for Template Injection",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "c1aa9e46-0353-4400-8088-384341901f05",
+      "number": 17,
+      "title": "Testing for Server-Side Request Forgery",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "0aeb2f34-1523-42ed-99d7-a6f21798de6c",
+      "number": 18,
+      "title": "Testing for Mass Assignment",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "3ede9844-4774-4fc7-8dbd-666f56490e1e",
+      "number": 19,
+      "title": "Testing for Input Overflow",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "2472797a-8d96-4381-8e3c-70af37b2ada9",
+      "number": 20,
+      "title": "Testing for Prototype Pollution",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "50d9d840-85d4-4b2c-9090-ee3631a37d05",
+      "number": 21,
+      "title": "Testing for Insecure Deserialization",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    }
+  ]
 }

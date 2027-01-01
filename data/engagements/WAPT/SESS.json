@@ -1,5 +1,96 @@
 {
   "engCode": "WAPT",
   "catCode": "SESS",
-  "cases": []
+  "cases": [
+    {
+      "id": "41fab924-9405-4a21-a3dd-faca87268e33",
+      "number": 1,
+      "title": "Testing for Session Management Schema",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "d781ebe1-5bd5-469b-adf9-98267f04a136",
+      "number": 2,
+      "title": "Testing for Cookies Attributes",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "d16dada4-a2dd-4403-b807-f9fb11621d74",
+      "number": 3,
+      "title": "Testing for Session Fixation",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "2f8d4bb5-6a41-4705-9ccb-686e1b9a18c8",
+      "number": 4,
+      "title": "Testing for Exposed Session Variables",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "d2bce5e7-a9ad-40c8-9647-51a76a8c19b9",
+      "number": 5,
+      "title": "Testing for Cross Site Request Forgery",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "5ba53998-6278-41a1-accf-f575ee0b457c",
+      "number": 6,
+      "title": "Testing for Logout Functionality",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "8ea17e5d-35ea-465e-b141-80e152ad8299",
+      "number": 7,
+      "title": "Testing Session Timeout",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "e277c9a7-efef-452f-9eee-02044882f29a",
+      "number": 8,
+      "title": "Testing for Session Puzzling",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "5230042c-47d9-4a7c-9443-5d2c0181a215",
+      "number": 9,
+      "title": "Testing for Session Hijacking",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    },
+    {
+      "id": "07827d18-c4c0-4b8b-9f43-f2bd09a04d33",
+      "number": 10,
+      "title": "Testing for JSON Web Tokens",
+      "testObjectives": "",
+      "howToTest": "",
+      "exampleFindings": [],
+      "references": []
+    }
+  ]
 }
