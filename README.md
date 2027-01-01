@@ -36,8 +36,10 @@ npm run admin       # local management app on http://127.0.0.1:4310
 
 From the project root (double-click in Explorer or run from cmd):
 
-- `start-admin.bat` — checks Node, installs dependencies on first run, reads the port from `config.json` (default 4310), starts the local management app and opens it in your default browser.
-- `start-preview.bat` — builds `dist/` from the current library, then serves the static site preview on `http://127.0.0.1:4320` and opens it.
+- `start-admin.bat` — locates Node.js (PATH first, then common install locations — system installer, nvm-windows, scoop, volta, plus the Node bundled with Hermes under `%LOCALAPPDATA%\hermes\tools\node-*`), installs dependencies on first run, reads the port from `config.json` (default 4310), starts the local management app and opens it in your default browser.
+- `start-preview.bat` — same Node discovery, builds `dist/` from the current library, then serves the static site preview on `http://127.0.0.1:4320` and opens it.
+
+Note: on this machine Node is only inside Hermes' tools folder (not on the Windows PATH), which is why the scripts search for it — a normal Node.js LTS install from nodejs.org also works and makes `npm` available everywhere.
 
 Notes: closing the console window (or Ctrl+C) stops the server. Set `TC_NO_BROWSER=1` first to skip the browser auto-open; the underlying Node commands accept `--open` for the same behavior (`node local/server.mjs --open`, `node scripts/serve-dist.mjs --open`). Both scripts `cd` to their own folder, so a shortcut can point at them from anywhere.
 
