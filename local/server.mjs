@@ -65,7 +65,9 @@ app.get('/api/config', (req, res) => {
 
 async function mutate(res, fn) {
   const result = fn();
-  res.json({ ok: true, item: result.item, library: store.list() });
+  const payload = { ok: true, item: result.item, library: store.list() };
+  if (result.items) payload.items = result.items;
+  res.json(payload);
 }
 
 app.put('/api/meta', async (req, res) => mutate(res, () => store.updateMeta(req.body)));
@@ -79,6 +81,7 @@ app.put('/api/categories/:id', async (req, res) => mutate(res, () => store.updat
 app.delete('/api/categories/:id', async (req, res) => mutate(res, () => store.deleteCategory(req.params.id)));
 
 app.post('/api/categories/:id/cases', async (req, res) => mutate(res, () => store.createCase(req.params.id, req.body)));
+app.post('/api/categories/:id/cases/bulk', async (req, res) => mutate(res, () => store.createCasesBulk(req.params.id, req.body)));
 app.put('/api/cases/:id', async (req, res) => mutate(res, () => store.updateCase(req.params.id, req.body)));
 app.delete('/api/cases/:id', async (req, res) => mutate(res, () => store.deleteCase(req.params.id)));
 

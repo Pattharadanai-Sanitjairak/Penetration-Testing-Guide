@@ -388,6 +388,13 @@ input[type="text"], input:not([type]), input[type="url"], input[type="search"], 
   gap: 12px;
   margin-bottom: 12px;
 }
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .section-head h2 { margin: 0; font-size: 16.5px; }
 
 .list-row {

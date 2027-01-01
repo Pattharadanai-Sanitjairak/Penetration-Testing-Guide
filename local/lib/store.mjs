@@ -277,6 +277,37 @@ export class Store {
     };
   }
 
+  /* Bulk add: one name per entry; objectives/how-to-test/findings/references start blank. */
+  createCasesBulk(catId, input) {
+    input = input || {};
+    const { eng, cat } = this.findCategory(catId);
+    const titles = (Array.isArray(input.titles) ? input.titles : [])
+      .map((t) => str(t).replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    if (!titles.length) throw new HttpError(400, 'Enter at least one test case name to add.');
+    if (titles.length > 500) throw new HttpError(400, 'Too many test cases in one bulk add (500 max).');
+    const tooLong = titles.find((t) => t.length > 200);
+    if (tooLong) throw new HttpError(400, `Test case name must be 200 characters or fewer: "${tooLong.slice(0, 60)}…"`);
+
+    const maxNumber = cat.cases.reduce((max, c) => Math.max(max, Number(c.number) || 0), 0);
+    const items = titles.map((title, i) => ({
+      id: randomUUID(),
+      number: maxNumber + 1 + i,
+      title,
+      testObjectives: '',
+      howToTest: '',
+      exampleFindings: [],
+      references: []
+    }));
+    cat.cases.push(...items);
+    cat.cases.sort((a, b) => a.number - b.number);
+    this.save();
+    const summary = items.length === 1
+      ? `add test case ${caseDisplayId(eng.code, cat.code, items[0].number)} "${items[0].title}"`
+      : `add ${items.length} test cases to ${eng.code}-${cat.code} "${cat.name}"`;
+    return { item: items[0], items, summary };
+  }
+
   updateCase(id, input) {
     input = input || {};
     const { eng, cat, tc } = this.findCase(id);

@@ -730,7 +730,10 @@
         '<p class="field-note" id="codeNote"></p>' +
       '</div>' +
       '<div class="section-block">' +
-        '<div class="section-head"><h2>Test cases</h2><button class="btn small" id="addCaseBtn" type="button">+ Add test case</button></div>' +
+        '<div class="section-head"><h2>Test cases</h2><div class="section-actions">' +
+        '<button class="btn small" id="addCaseBtn" type="button">+ Add test case</button>' +
+        '<button class="btn small" id="bulkAddBtn" type="button">+ Bulk add names</button>' +
+        '</div></div>' +
         '<div id="caseList"></div>' +
       '</div>';
 
@@ -798,6 +801,52 @@
         applyMutation(res);
         location.hash = '#/t/' + res.item.id;
       }));
+    });
+
+    $('bulkAddBtn').addEventListener('click', function () {
+      var body = document.createElement('div');
+      body.innerHTML =
+        '<div class="field"><div class="field-head"><label for="bulkTitles">Test case names — one per line</label>' +
+        '<span class="hint">Empty lines ignored · max 200 characters per name · up to 500 at once</span></div>' +
+        '<textarea id="bulkTitles" rows="10" spellcheck="false" placeholder="Testing for SQL injection in the login form&#10;Testing for stored XSS in profile fields&#10;Testing for IDOR on invoice downloads"></textarea>' +
+        '<p class="field-note" id="bulkNote"></p></div>';
+      var ta = body.querySelector('#bulkTitles');
+      var note = body.querySelector('#bulkNote');
+
+      function names() {
+        return ta.value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      }
+      function updateNote() {
+        var n = names().length;
+        note.textContent = (n
+          ? n + ' test case' + (n === 1 ? '' : 's') + ' will be added'
+          : 'No names yet') +
+          ' — only the name is filled in. Test Objectives, How to Test, Example Findings and References start blank; open each case afterwards to fill them in.';
+      }
+      ta.addEventListener('input', updateNote);
+      updateNote();
+
+      openModal({
+        title: 'Bulk add test cases to ' + eng.code + '-' + cat.code,
+        body: body,
+        submitLabel: 'Add test cases',
+        onSubmit: function (close) {
+          var titles = names();
+          if (!titles.length) { toast('Enter at least one test case name (one per line).', 'warn', 5000); ta.focus(); return Promise.resolve(); }
+          return api('/api/categories/' + cat.id + '/cases/bulk', 'POST', { titles: titles }).then(function (res) {
+            applyMutation(res);
+            close();
+            var added = res.items ? res.items.length : titles.length;
+            var first = res.items && res.items[0];
+            var last = res.items && res.items[res.items.length - 1];
+            var range = (first && last)
+              ? TC.caseDisplayId(eng.code, cat.code, first.number) + (first.number !== last.number ? ' – ' + TC.caseDisplayId(eng.code, cat.code, last.number) : '')
+              : '';
+            toast('Added ' + added + ' test case' + (added === 1 ? '' : 's') + (range ? ' (' + range + ')' : '') + '. Names only — open each case to fill in the details.', 'ok', 8000);
+            route();
+          });
+        }
+      });
     });
 
     $('saveBtn').addEventListener('click', function () {
