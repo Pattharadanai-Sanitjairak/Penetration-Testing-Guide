@@ -14,7 +14,7 @@
           "id": "cat-web-auth",
           "code": "AUTH",
           "name": "Authentication Testing",
-          "description": "Test cases covering credential handling, login flows, account lockout, and session establishment.",
+          "description": "Test cases covering credential handling, login flows, account lockout, and session establishment. test",
           "cases": [
             {
               "id": "tc-web-auth-1",
