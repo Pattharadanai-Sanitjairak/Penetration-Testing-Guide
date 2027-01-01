@@ -58,22 +58,73 @@
     toastTimer = setTimeout(function () { t.className = 'toast'; }, ms || (type === 'error' ? 10000 : 4500));
   }
 
-  function syncToast(sync) {
+  function pushResultToast(sync) {
     if (!sync) return;
     if (sync.error) {
-      toast('Saved locally — GitHub sync failed: ' + sync.error, 'error', 12000);
+      toast('Push failed: ' + sync.error, 'error', 12000);
     } else if (sync.pushed) {
-      toast('Saved & pushed to GitHub (' + sync.commit + '). GitHub Actions will rebuild the Pages site.', 'ok', 6000);
-    } else if (sync.committed) {
-      toast('Saved & committed locally (' + sync.commit + '). ' + (sync.message || ''), 'ok', 6000);
+      toast('Pushed to GitHub' + (sync.commit ? ' (' + sync.commit + ')' : '') + '. GitHub Actions will rebuild the Pages site.', 'ok', 6000);
     } else {
-      toast('Saved. ' + (sync.message || ''), 'ok');
+      toast(sync.message || 'Already in sync with GitHub.', 'ok', 5000);
     }
   }
 
+  /* Mutations only persist locally; publishing happens via "Push to GitHub". */
   function applyMutation(res) {
     if (res && res.library) LIB = res.library;
-    syncToast(res && res.sync);
+    toast('Saved locally. Click “Push to GitHub” to publish to the live site.', 'ok', 4500);
+    refreshStatus(false);
+  }
+
+  /* ---------- GitHub sync status ---------- */
+
+  function refreshStatus(refresh) {
+    return api('/api/sync/status' + (refresh ? '?refresh=1' : ''))
+      .then(function (r) { renderSyncStatus(r && r.status); return r && r.status; })
+      .catch(function (err) {
+        renderSyncStatus({ configured: false, error: err && err.message ? err.message : 'status unavailable' });
+      });
+  }
+
+  function renderSyncStatus(st) {
+    var chip = els.syncChip;
+    var btn = els.pushBtn;
+    if (!chip || !btn) return;
+
+    if (!st || st.configured === false || st.error) {
+      chip.textContent = '● GitHub status unavailable';
+      chip.className = 'cfg-chip off';
+      chip.title = (st && st.error) || 'GitHub sync is not configured in config.json.';
+      btn.textContent = 'Push to GitHub';
+      btn.classList.remove('primary');
+      return;
+    }
+
+    var dirty = Boolean(st.dirty);
+    var ahead = typeof st.ahead === 'number' ? st.ahead : 0;
+    var behind = typeof st.behind === 'number' ? st.behind : 0;
+    var parts = [];
+    if (dirty) parts.push('local save pending');
+    if (ahead > 0) parts.push(ahead + ' commit' + (ahead === 1 ? '' : 's') + ' not pushed');
+    if (!st.tracking && st.head && !dirty) parts.push('never pushed to GitHub');
+
+    if (parts.length) {
+      chip.textContent = '● ' + parts.join(' · ');
+      chip.className = 'cfg-chip pending';
+      chip.title = 'Local changes are not on GitHub yet — click “Push to GitHub”.';
+    } else if (behind > 0) {
+      chip.textContent = '↓ ' + behind + ' commit' + (behind === 1 ? '' : 's') + ' behind GitHub';
+      chip.className = 'cfg-chip off';
+      chip.title = 'Pull/rebase before pushing.';
+    } else {
+      chip.textContent = '✓ In sync with GitHub';
+      chip.className = 'cfg-chip ok';
+      chip.title = st.head ? ('HEAD ' + st.head + (st.subject ? ' — ' + st.subject : '')) : 'Up to date';
+    }
+
+    var pending = (dirty ? 1 : 0) + ahead;
+    btn.textContent = pending > 0 ? 'Push to GitHub (' + pending + ')' : 'Push to GitHub';
+    if (pending > 0) btn.classList.add('primary'); else btn.classList.remove('primary');
   }
 
   function busy(btn, label, promise) {
@@ -373,7 +424,7 @@
     els.main.innerHTML =
       '<div class="page-head"><div>' +
         '<h1>Engagement types</h1>' +
-        '<p class="page-sub">Everything published to the GitHub Pages site is built from this library. Every save is committed and pushed so the Pages workflow can rebuild the site.</p>' +
+        '<p class="page-sub">Everything published to the GitHub Pages site is built from this library. <strong>Save</strong> stores your changes locally only — click <strong>Push to GitHub</strong> when you are ready to publish; GitHub Actions then rebuilds the Pages site.</p>' +
       '</div><button class="btn primary" id="newEngBtn" type="button">+ New engagement type</button></div>' +
       (cards
         ? '<div class="card-grid">' + cards + '</div>'
@@ -942,17 +993,20 @@
     els.cfgGit = $('cfgGit');
     els.banner = $('configBanner');
     els.pushBtn = $('pushBtn');
+    els.syncChip = $('syncChip');
     els.brandTitle = $('adminBrandTitle');
 
     els.pushBtn.addEventListener('click', function () {
       var btn = this;
-      var label = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Pushing…';
       api('/api/sync', 'POST', { message: 'manual sync' })
-        .then(function (r) { syncToast(r.sync); })
-        .catch(function (e) { toast('Sync failed: ' + e.message, 'error', 10000); })
-        .then(function () { btn.disabled = false; btn.textContent = label; });
+        .then(function (r) {
+          pushResultToast(r.sync);
+          if (r.status) renderSyncStatus(r.status);
+        })
+        .catch(function (e) { toast('Push failed: ' + e.message, 'error', 10000); })
+        .then(function () { btn.disabled = false; return refreshStatus(true); });
     });
 
     Promise.all([api('/api/library'), api('/api/config')])
@@ -964,6 +1018,9 @@
         renderConfigUi();
         window.addEventListener('hashchange', route);
         route();
+        refreshStatus(true);
+        setInterval(function () { if (!document.hidden) refreshStatus(false); }, 15000);
+        window.addEventListener('focus', function () { refreshStatus(true); });
       })
       .catch(function (err) {
         els.main.innerHTML = '<div class="empty-state"><h3>Could not load the management app</h3><p>' + esc(err.message) + '</p></div>';

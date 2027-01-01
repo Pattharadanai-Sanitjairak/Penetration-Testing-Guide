@@ -3,7 +3,7 @@
 A penetration-testing test-case reference library split into two parts:
 
 1. **Static reference site** (read-only) — plain HTML/CSS/JS built from `data/library.json`, deployed to **GitHub Pages** by a GitHub Actions workflow. No server, no hosting cost.
-2. **Local management app** — runs on `http://127.0.0.1:4310` (no login, localhost only). Full CRUD for engagement types, categories and test cases, Markdown editors with a live preview that mirrors the published page, a DeepSeek **AI Check & Review** workflow on every editor, and a git commit/push on save that triggers the Pages redeploy.
+2. **Local management app** — runs on `http://127.0.0.1:4310` (no login, localhost only). Full CRUD for engagement types, categories and test cases, Markdown editors with a live preview that mirrors the published page, a DeepSeek **AI Check & Review** workflow on every editor. **Save** writes `data/library.json` locally only; the top bar tracks unpushed local changes and a **Push to GitHub** button commits + pushes so the Pages workflow rebuilds the site.
 
 All content in the library is generic reference methodology (no customer data, no real findings).
 
@@ -14,10 +14,10 @@ data/library.json          the whole library (engagements → categories → tes
 site/                      static site source (index.html, app.js, site.css)
 shared/                    shared between site + admin: render.js (Markdown), diff.js, doc.css, vendor/
 local/                     local management app: server.mjs, lib/{store,sync,ai}.mjs, public/ (admin UI)
-scripts/                   build.mjs (builds dist/), seed.mjs (sample data), vendor.mjs, serve-dist.mjs
+scripts/                   build.mjs (builds dist/), exports.mjs (Excel checklist per engagement), seed.mjs, vendor.mjs, serve-dist.mjs
 .github/workflows/pages.yml   build + deploy dist/ to GitHub Pages on push to main
 config.example.json        template for config.json (which is gitignored)
-dist/                      build output (gitignored; produced by GitHub Actions)
+dist/                      build output (gitignored; produced by GitHub Actions) — includes exports/<ENG>.xlsx
 ```
 
 ## Quick start (local)
@@ -57,9 +57,8 @@ Notes: closing the console window (or Ctrl+C) stops the server. Set `TC_NO_BROWS
    - `github.owner`, `github.repo`, `github.branch` (default `main`)
    - `github.repoPath` — absolute path to this working copy
    - `github.token` — optional fine-grained PAT with **Contents: Read and write** on this repo (leave empty to rely on your git credential helper / SSH remote)
-   - `github.autoPush` — `true` (default) pushes on every save; `false` only commits locally
 
-Every later save in the admin app commits `data/library.json` and pushes to `main`; the workflow rebuilds and redeploys the site.
+Saving in the admin app never touches git. When you click **Push to GitHub**, the app commits any pending `data/library.json` change and pushes to `main`; the workflow then rebuilds and redeploys the site. The top bar chip shows whether local saves/commits are still waiting to be pushed (`● local save pending · 1 commit not pushed`), and the button shows the number of unpushed items.
 
 ## Configuration (`config.json`, gitignored)
 
@@ -73,7 +72,6 @@ Every later save in the admin app commits `data/library.json` and pushes to `mai
     "owner": "your-github-username",
     "repo": "test-case-navigation",
     "token": "",
-    "autoPush": true,
     "commitMessagePrefix": "content: "
   },
   "deepseek": {
@@ -103,6 +101,7 @@ Restart `npm run admin` after editing `config.json`. The token is only used on t
 - Index page: large search bar, engagement/category/test-case stats, engagement cards.
 - Sidebar tree: engagements → **About This** → categories → test cases, with the active page highlighted.
 - Category pages list their test cases; test case pages show Test Objectives, How to Test and References with previous/next paging.
+- Every engagement page has an **Export Excel checklist (.xlsx)** button. The file is generated at build time into `dist/exports/<ENG>.xlsx` with columns: `Category`, `Test Case ID`, `Test Case Name`, `Check`, `Remark` — one row per test case, a dropdown (✓ / ✗ / N/A) in `Check`, frozen header, autofilter and an Overview sheet.
 - Hash routes: `#/`, `#/e/<ENG>`, `#/c/<ENG>/<CAT>`, `#/t/<ID>`, `#/search?q=…`
 - Footer: `© <year> <author>` + library title (both editable in the admin dashboard under "Site settings").
 - Markdown is rendered with `marked` (GFM) and sanitized with `DOMPurify`; links open in a new tab.
@@ -113,7 +112,7 @@ Restart `npm run admin` after editing `config.json`. The token is only used on t
 - Engagement editor: name, code, About This Markdown editor (split view with live preview), category list.
 - Category editor: name, code, description Markdown editor, test case list, add/delete test cases.
 - Test case editor: auto ID badge, title, **Test Objectives** and **How to Test** Markdown editors (live preview per field), structured **References** rows (Title, URL, Author, Date — add/remove), plus a **GitHub page preview** panel on the right that renders the full published page and updates as you type.
-- Every save persists `data/library.json` atomically, then commits and pushes (see above). The toast reports whether the push succeeded or failed; a failed push never loses the local save.
+- Every save persists `data/library.json` locally (atomic write) — no git operation. The top bar chip tracks the local-vs-GitHub state (dirty save, commits not pushed, behind remote) and refreshes after each save and every 15 s. **Push to GitHub** commits the pending change and pushes; the toast reports the result and a failed push never loses the local save.
 - "Push to GitHub" in the top bar commits any pending content change and pushes manually.
 
 ## DeepSeek AI Check & Review

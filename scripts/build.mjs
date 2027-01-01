@@ -6,6 +6,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { ensureVendor } from './vendor.mjs';
+import { buildEngagementWorkbook } from './exports.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -75,10 +76,17 @@ writeFileSync(path.join(dist, 'data', 'library.json'), JSON.stringify(lib, null,
 writeFileSync(path.join(dist, '.nojekyll'), '', 'utf8');
 writeFileSync(path.join(dist, '404.html'), readFileSync(path.join(dist, 'index.html'), 'utf8'), 'utf8');
 
+// Excel checklist per engagement type: dist/exports/<ENG>.xlsx
+mkdirSync(path.join(dist, 'exports'), { recursive: true });
+for (const eng of lib.engagements) {
+  const buf = await buildEngagementWorkbook(eng);
+  writeFileSync(path.join(dist, 'exports', `${eng.code}.xlsx`), Buffer.from(buf));
+}
+
 let cats = 0;
 let cases = 0;
 for (const eng of lib.engagements) {
   cats += (eng.categories || []).length;
   for (const cat of eng.categories || []) cases += (cat.cases || []).length;
 }
-console.log(`Built dist/ — ${lib.engagements.length} engagements, ${cats} categories, ${cases} test cases.`);
+console.log(`Built dist/ — ${lib.engagements.length} engagements, ${cats} categories, ${cases} test cases, ${lib.engagements.length} Excel export(s).`);

@@ -456,6 +456,10 @@
       '<h1>' + TC.escapeHtml(eng.name) + '</h1>' +
       '<p class="doc-meta">' + eng.categories.length + ' categor' + (eng.categories.length === 1 ? 'y' : 'ies') +
       ' · ' + caseCount + ' test case' + (caseCount === 1 ? '' : 's') + '</p>' +
+      '<div class="doc-actions">' +
+      '<a class="btn export-btn" href="./exports/' + encodeURIComponent(eng.code) + '.xlsx" download="' + TC.escapeHtml(eng.code) + '-test-cases.xlsx">' +
+      '<span class="export-icon" aria-hidden="true">⬇</span> Export Excel checklist (.xlsx)</a>' +
+      '</div>' +
       '</header>' +
       '<section class="doc-section" id="about">' +
       '<h2>About This</h2>' +

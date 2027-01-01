@@ -8,6 +8,7 @@ on:
       - 'site/**'
       - 'shared/**'
       - 'scripts/build.mjs'
+      - 'scripts/exports.mjs'
       - 'scripts/vendor.mjs'
       - 'package.json'
       - 'package-lock.json'

@@ -70,6 +70,7 @@ a { color: inherit; text-decoration: none; }
 }
 .cfg-chip.ok { color: #1a7f37; background: #dafbe1; border-color: rgba(26, 127, 55, 0.3); }
 .cfg-chip.off { color: #9a6700; background: #fff8c5; border-color: rgba(154, 103, 0, 0.3); }
+.cfg-chip.pending { color: #7d4e00; background: #ffe8a3; border-color: rgba(154, 103, 0, 0.5); font-weight: 700; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
 
 .admin-banner {
   padding: 8px 18px;
@@ -166,6 +167,8 @@ a { color: inherit; text-decoration: none; }
 .btn.primary:hover { background: #0757b8; }
 
 .btn.ghost { background: #fff; }
+.btn.ghost.primary { color: #fff; background: var(--doc-accent); border-color: var(--doc-accent); }
+.btn.ghost.primary:hover { background: #0757b8; }
 
 .btn.danger { color: #cf222e; border-color: rgba(207, 34, 46, 0.35); background: #fff; }
 .btn.danger:hover { background: #ffebe9; }

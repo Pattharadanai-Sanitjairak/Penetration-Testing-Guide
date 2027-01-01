@@ -405,6 +405,24 @@ a { color: inherit; text-decoration: none; }
 
 .doc-meta { margin: 10px 0 0; font-size: 13.5px; color: var(--doc-muted); }
 
+.doc-actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1a7f37;
+  background: #dafbe1;
+  border: 1px solid rgba(26, 127, 55, 0.35);
+  border-radius: 8px;
+  transition: background .15s, border-color .15s;
+}
+.export-btn:hover { background: #b9f2c8; border-color: rgba(26, 127, 55, 0.55); }
+.export-icon { font-size: 13px; line-height: 1; }
+
 .cat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

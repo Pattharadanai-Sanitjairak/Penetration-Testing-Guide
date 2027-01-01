@@ -65,8 +65,7 @@ app.get('/api/config', (req, res) => {
 
 async function mutate(res, fn) {
   const result = fn();
-  const sync = await syncer.sync(result.summary);
-  res.json({ ok: true, item: result.item, library: store.list(), sync });
+  res.json({ ok: true, item: result.item, library: store.list() });
 }
 
 app.put('/api/meta', async (req, res) => mutate(res, () => store.updateMeta(req.body)));
@@ -89,12 +88,19 @@ app.post('/api/ai/review', async (req, res) => {
   res.json({ ok: true, ...result });
 });
 
+app.get('/api/sync/status', async (req, res) => {
+  const refresh = req.query.refresh === '1';
+  const status = await syncer.status(refresh);
+  res.json({ ok: true, status });
+});
+
 app.post('/api/sync', async (req, res) => {
   const message = req.body && typeof req.body.message === 'string' && req.body.message.trim()
     ? req.body.message.trim()
     : 'manual sync';
   const sync = await syncer.sync(message);
-  res.json({ ok: true, sync });
+  const status = await syncer.status(false);
+  res.json({ ok: true, sync, status });
 });
 
 /* ---------- Static ---------- */
@@ -114,7 +120,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: err && err.message ? err.message : 'Internal server error' });
 });
 
-const port = Number(config.port || 4310);
+const port = Number(process.env.PORT || config.port || 4310);
 app.listen(port, '127.0.0.1', () => {
   const url = `http://127.0.0.1:${port}/`;
   console.log(`Local management app: ${url}`);
