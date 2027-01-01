@@ -30,6 +30,13 @@
       else location.hash = '#/';
     });
 
+    var tocTick = false;
+    window.addEventListener('scroll', function () {
+      if (tocTick) return;
+      tocTick = true;
+      requestAnimationFrame(function () { tocTick = false; updateTocActive(); });
+    }, { passive: true });
+
     bindSearch();
 
     fetch('./data/library.json', { cache: 'no-store' })
@@ -429,6 +436,90 @@
     }
   }
 
+  /* ---------- Document layout with right-hand TOC ---------- */
+
+  function slugifyHeading(text, used) {
+    var base = String(text || '').toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim()
+      .replace(/\s+/g, '-').replace(/-+/g, '-');
+    if (!base) base = 'section';
+    var id = base;
+    if (Object.prototype.hasOwnProperty.call(used, id)) {
+      used[id] += 1;
+      id = base + '-' + used[id];
+    } else {
+      used[id] = 0;
+    }
+    return id;
+  }
+
+  function buildTocHtml(scope) {
+    var used = {};
+    var nodes = scope.querySelectorAll('.doc-page h2, .doc-page h3, .doc-page h4');
+    var items = [];
+    nodes.forEach(function (h) {
+      var text = (h.textContent || '').trim();
+      if (!text) return;
+      if (!h.id) h.id = slugifyHeading(text, used);
+      items.push({ level: Number(h.tagName.slice(1)), id: h.id, text: text });
+    });
+    if (items.length < 3) return '';
+    var html = '<nav class="toc" aria-label="On this page">' +
+      '<div class="toc-title">On this page</div><ul class="toc-list">';
+    items.forEach(function (it) {
+      html += '<li class="toc-item toc-l' + it.level + '">' +
+        '<a class="toc-link" href="#" data-target="' + TC.escapeHtml(it.id) + '">' + TC.escapeHtml(it.text) + '</a></li>';
+    });
+    html += '</ul></nav>';
+    return html;
+  }
+
+  function renderDocPage(crumbsHtml, articleHtml, afterHtml) {
+    els.main.innerHTML =
+      crumbsHtml +
+      '<div class="doc-layout">' +
+      '<div class="doc-main">' + articleHtml + (afterHtml || '') + '</div>' +
+      '<aside class="toc-slot" id="tocSlot" aria-label="On this page"></aside>' +
+      '</div>';
+
+    var slot = $('tocSlot');
+    var scope = els.main.querySelector('.doc-main');
+    slot.innerHTML = buildTocHtml(scope);
+    slot.querySelectorAll('.toc-link').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var target = document.getElementById(a.getAttribute('data-target'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    updateTocActive();
+  }
+
+  function updateTocActive() {
+    var links = document.querySelectorAll('.toc-link');
+    if (!links.length) return;
+    var activeId = null;
+    var atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 4);
+    if (atBottom) {
+      for (var i = links.length - 1; i >= 0; i--) {
+        var lastEl = document.getElementById(links[i].getAttribute('data-target'));
+        if (lastEl && lastEl.getBoundingClientRect().top <= window.innerHeight - 40) {
+          activeId = links[i].getAttribute('data-target');
+          break;
+        }
+      }
+    }
+    if (!activeId) {
+      links.forEach(function (a) {
+        var el = document.getElementById(a.getAttribute('data-target'));
+        if (el && el.getBoundingClientRect().top <= 110) activeId = a.getAttribute('data-target');
+      });
+    }
+    if (!activeId) activeId = links[0].getAttribute('data-target');
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-target') === activeId);
+    });
+  }
+
   /* ---------- Engagement ---------- */
 
   function renderEngagement(eng) {
@@ -447,10 +538,9 @@
     });
     if (!catCards) catCards = '<p class="muted">No categories yet.</p>';
 
-    els.main.innerHTML =
-      '<nav class="crumbs"><a href="#/">Home</a><span class="crumbs-sep">/</span>' +
-      '<span class="crumbs-current">' + TC.escapeHtml(eng.name) + '</span></nav>' +
-      '<article class="doc-page">' +
+    var crumbs = '<nav class="crumbs"><a href="#/">Home</a><span class="crumbs-sep">/</span>' +
+      '<span class="crumbs-current">' + TC.escapeHtml(eng.name) + '</span></nav>';
+    var article = '<article class="doc-page">' +
       '<header class="doc-head">' +
       '<span class="id-badge">' + TC.escapeHtml(eng.code) + '</span>' +
       '<h1>' + TC.escapeHtml(eng.name) + '</h1>' +
@@ -469,6 +559,7 @@
       '<h2>Categories</h2>' +
       '<div class="cat-grid">' + catCards + '</div>' +
       '</section></article>';
+    renderDocPage(crumbs, article);
   }
 
   /* ---------- Category ---------- */
@@ -490,11 +581,10 @@
     if (!rows) rows = '<p class="muted">No test cases yet.</p>';
     else rows = '<ul class="case-list">' + rows + '</ul>';
 
-    els.main.innerHTML =
-      '<nav class="crumbs"><a href="#/">Home</a><span class="crumbs-sep">/</span>' +
+    var crumbs = '<nav class="crumbs"><a href="#/">Home</a><span class="crumbs-sep">/</span>' +
       '<a href="#/e/' + encodeURIComponent(eng.code) + '">' + TC.escapeHtml(eng.name) + '</a>' +
-      '<span class="crumbs-sep">/</span><span class="crumbs-current">' + TC.escapeHtml(cat.name) + '</span></nav>' +
-      '<article class="doc-page">' +
+      '<span class="crumbs-sep">/</span><span class="crumbs-current">' + TC.escapeHtml(cat.name) + '</span></nav>';
+    var article = '<article class="doc-page">' +
       '<header class="doc-head">' +
       '<span class="id-badge">' + TC.escapeHtml(eng.code + '-' + cat.code) + '</span>' +
       '<h1>' + TC.escapeHtml(cat.name) + '</h1>' +
@@ -508,6 +598,7 @@
       '<section class="doc-section" id="test-cases">' +
       '<h2>Test Cases</h2>' + rows +
       '</section></article>';
+    renderDocPage(crumbs, article);
   }
 
   /* ---------- Case ---------- */
@@ -529,22 +620,23 @@
       pager += '</nav>';
     }
 
-    els.main.innerHTML =
-      '<nav class="crumbs"><a href="#/">Home</a><span class="crumbs-sep">/</span>' +
+    var crumbs = '<nav class="crumbs"><a href="#/">Home</a><span class="crumbs-sep">/</span>' +
       '<a href="#/e/' + encodeURIComponent(hit.eng.code) + '">' + TC.escapeHtml(hit.eng.name) + '</a>' +
       '<span class="crumbs-sep">/</span>' +
       '<a href="#/c/' + encodeURIComponent(hit.eng.code) + '/' + encodeURIComponent(hit.cat.code) + '">' + TC.escapeHtml(hit.cat.name) + '</a>' +
       '<span class="crumbs-sep">/</span>' +
-      '<span class="crumbs-current">' + TC.escapeHtml(hit.id) + '</span></nav>' +
-      '<article class="doc-page">' +
+      '<span class="crumbs-current">' + TC.escapeHtml(hit.id) + '</span></nav>';
+    var article = '<article class="doc-page">' +
       TC.casePageHtml({
         caseId: hit.id,
         title: hit.tc.title,
         testObjectives: hit.tc.testObjectives,
         howToTest: hit.tc.howToTest,
+        exampleFindings: hit.tc.exampleFindings,
         references: hit.tc.references
       }) +
-      '</article>' + pager;
+      '</article>';
+    renderDocPage(crumbs, article, pager);
   }
 
   /* ---------- Search page ---------- */

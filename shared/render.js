@@ -63,6 +63,22 @@
     }).join('') + '</ol>';
   }
 
+  function findingsHtml(findings) {
+    var list = Array.isArray(findings) ? findings.filter(function (f) { return f && (f.name || f.summary || f.severity); }) : [];
+    if (!list.length) return '<p class="muted">No example findings provided.</p>';
+    return '<ul class="finding-list">' + list.map(function (f) {
+      var sev = String(f.severity || '').trim();
+      var cls = 'sev-' + (sev.toLowerCase().replace(/[^a-z]/g, '') || 'info');
+      return '<li class="finding-item">' +
+        '<div class="finding-head">' +
+        (sev ? '<span class="severity ' + cls + '">' + escapeHtml(sev) + '</span>' : '') +
+        '<span class="finding-name">' + escapeHtml(f.name || 'Untitled finding') + '</span>' +
+        '</div>' +
+        (f.summary ? '<div class="finding-summary markdown-body">' + renderMarkdown(f.summary) + '</div>' : '') +
+        '</li>';
+    }).join('') + '</ul>';
+  }
+
   /* Inner HTML of a test-case document page (shared by site + admin preview). */
   function casePageHtml(tc) {
     tc = tc || {};
@@ -79,6 +95,10 @@
       '<section class="doc-section" id="how-to-test">',
       '<h2>How to Test</h2>',
       renderMarkdown(tc.howToTest) || '<p class="muted">Not documented yet.</p>',
+      '</section>',
+      '<section class="doc-section" id="example-findings">',
+      '<h2>Example Findings</h2>',
+      findingsHtml(tc.exampleFindings),
       '</section>',
       '<section class="doc-section" id="references">',
       '<h2>References</h2>',
@@ -111,6 +131,7 @@
     safeUrl: safeUrl,
     renderMarkdown: renderMarkdown,
     refsHtml: refsHtml,
+    findingsHtml: findingsHtml,
     casePageHtml: casePageHtml,
     caseDisplayId: caseDisplayId,
     mdExcerpt: mdExcerpt

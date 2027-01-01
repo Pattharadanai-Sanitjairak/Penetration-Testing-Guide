@@ -49,6 +49,27 @@ function normalizeRefs(refs) {
     .filter((r) => r.title || r.url || r.author || r.date);
 }
 
+export const SEVERITIES = ['Critical', 'High', 'Medium', 'Low', 'Information'];
+
+function normalizeFindings(findings) {
+  if (!Array.isArray(findings)) return [];
+  const out = [];
+  for (const f of findings) {
+    if (!f || typeof f !== 'object') continue;
+    const name = str(f.name).trim().slice(0, 300);
+    const summary = str(f.summary).trim().slice(0, 8000);
+    const rawSeverity = str(f.severity).trim();
+    if (!name && !summary && !rawSeverity) continue;
+    const severity = SEVERITIES.find((s) => s.toLowerCase() === rawSeverity.toLowerCase());
+    if (!severity) {
+      throw new HttpError(400, `Example finding "${name || summary.slice(0, 40) || 'unnamed'}" needs a severity: Critical, High, Medium, Low or Information.`);
+    }
+    if (!name) throw new HttpError(400, 'Every example finding needs a finding name.');
+    out.push({ severity, name, summary });
+  }
+  return out;
+}
+
 function emptyLibrary() {
   return {
     meta: { title: 'Pentest Test Case Library', author: 'Pattharadanai Sanitjairak' },
@@ -86,7 +107,12 @@ export class Store {
     };
     for (const eng of this.lib.engagements) {
       eng.categories = Array.isArray(eng.categories) ? eng.categories : [];
-      for (const cat of eng.categories) cat.cases = Array.isArray(cat.cases) ? cat.cases : [];
+      for (const cat of eng.categories) {
+        cat.cases = Array.isArray(cat.cases) ? cat.cases : [];
+        for (const tc of cat.cases) {
+          if (!Array.isArray(tc.exampleFindings)) tc.exampleFindings = [];
+        }
+      }
     }
   }
 
@@ -240,6 +266,7 @@ export class Store {
       title,
       testObjectives: cleanText(input.testObjectives),
       howToTest: cleanText(input.howToTest),
+      exampleFindings: normalizeFindings(input.exampleFindings),
       references: normalizeRefs(input.references)
     };
     cat.cases.push(tc);
@@ -257,6 +284,7 @@ export class Store {
     if ('title' in input) tc.title = requireText(input.title, 'Test case title');
     if ('testObjectives' in input) tc.testObjectives = cleanText(input.testObjectives);
     if ('howToTest' in input) tc.howToTest = cleanText(input.howToTest);
+    if ('exampleFindings' in input) tc.exampleFindings = normalizeFindings(input.exampleFindings);
     if ('references' in input) tc.references = normalizeRefs(input.references);
     this.save();
     const displayId = caseDisplayId(eng.code, cat.code, tc.number);

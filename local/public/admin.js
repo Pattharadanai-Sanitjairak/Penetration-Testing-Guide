@@ -16,6 +16,7 @@
     title: 'Title',
     testObjectives: 'Test Objectives',
     howToTest: 'How to Test',
+    exampleFindings: 'Example Findings',
     references: 'References'
   };
 
@@ -320,6 +321,9 @@
         if (key === 'references') {
           before = TCDiff.refsToText(snapshot.references);
           after = TCDiff.refsToText(changes.references);
+        } else if (key === 'exampleFindings') {
+          before = TCDiff.findingsToText(snapshot.exampleFindings);
+          after = TCDiff.findingsToText(changes.exampleFindings);
         } else {
           before = snapshot[key] == null ? '' : String(snapshot[key]);
           after = changes[key] == null ? '' : String(changes[key]);
@@ -824,6 +828,11 @@
           '<div id="objHost"></div>' +
           '<div id="howHost"></div>' +
           '<div class="field">' +
+            '<div class="field-head"><label>Example Findings</label><span class="hint">Severity, finding name, summary — sample findings this test case can produce</span></div>' +
+            '<div id="efRows"></div>' +
+            '<button class="btn small" id="addEfBtn" type="button">+ Add example finding</button>' +
+          '</div>' +
+          '<div class="field">' +
             '<div class="field-head"><label>References</label><span class="hint">Title, URL, Author, Date — add or remove rows</span></div>' +
             '<div id="refRows"></div>' +
             '<button class="btn small" id="addRefBtn" type="button">+ Add reference</button>' +
@@ -853,6 +862,54 @@
       placeholder: '1. Prepare…\n2. Send…\n3. Observe…'
     });
     $('howHost').appendChild(howEditor.el);
+
+    /* ----- Example Findings rows ----- */
+    var FINDING_SEVERITIES = ['Critical', 'High', 'Medium', 'Low', 'Information'];
+    var efRows = $('efRows');
+
+    function addEfRow(f) {
+      f = f || {};
+      var row = document.createElement('div');
+      row.className = 'ef-row';
+      var options = '<option value="">Severity…</option>' + FINDING_SEVERITIES.map(function (s) {
+        return '<option value="' + s + '"' + (f.severity === s ? ' selected' : '') + '>' + s + '</option>';
+      }).join('');
+      row.innerHTML =
+        '<div class="ef-line">' +
+          '<select class="ef-sev" aria-label="Severity">' + options + '</select>' +
+          '<input class="ef-name" type="text" placeholder="Finding name" value="' + esc(f.name || '') + '">' +
+          '<button class="icon-btn ef-remove" type="button" title="Remove example finding">✕</button>' +
+        '</div>' +
+        '<textarea class="ef-summary" rows="2" placeholder="Summary — what the finding states, impact, evidence" spellcheck="false">' + esc(f.summary || '') + '</textarea>';
+      row.querySelector('.ef-remove').addEventListener('click', function () { row.remove(); schedulePreview(); });
+      row.querySelectorAll('select, input, textarea').forEach(function (inp) {
+        inp.addEventListener('input', schedulePreview);
+        inp.addEventListener('change', schedulePreview);
+      });
+      efRows.appendChild(row);
+    }
+
+    function setEfRows(findings) {
+      efRows.innerHTML = '';
+      (findings || []).forEach(addEfRow);
+      if (!findings || !findings.length) addEfRow();
+    }
+    setEfRows(tc.exampleFindings || []);
+
+    function collectFindings() {
+      var out = [];
+      efRows.querySelectorAll('.ef-row').forEach(function (row) {
+        var f = {
+          severity: row.querySelector('.ef-sev').value,
+          name: row.querySelector('.ef-name').value.trim(),
+          summary: row.querySelector('.ef-summary').value.trim()
+        };
+        if (f.severity || f.name || f.summary) out.push(f);
+      });
+      return out;
+    }
+
+    $('addEfBtn').addEventListener('click', function () { addEfRow(); schedulePreview(); });
 
     var refRows = $('refRows');
 
@@ -897,6 +954,7 @@
         title: titleInput.value.trim(),
         testObjectives: objEditor.getValue(),
         howToTest: howEditor.getValue(),
+        exampleFindings: collectFindings(),
         references: collectRefs()
       };
     }
@@ -909,6 +967,7 @@
         title: d.title || 'Untitled test case',
         testObjectives: d.testObjectives,
         howToTest: d.howToTest,
+        exampleFindings: d.exampleFindings,
         references: d.references
       });
     }
@@ -927,6 +986,8 @@
     $('saveBtn').addEventListener('click', function () {
       var d = collectDraft();
       if (!d.title) { toast('Title is required.', 'warn'); titleInput.focus(); return; }
+      var bad = d.exampleFindings.filter(function (f) { return !f.severity || !f.name; })[0];
+      if (bad) { toast('Each example finding needs a severity and a finding name.', 'warn', 6000); return; }
       busy(this, 'Saving…', api('/api/cases/' + tc.id, 'PUT', d).then(function (res) {
         applyMutation(res);
         route();
@@ -951,6 +1012,7 @@
           if ('title' in changes) titleInput.value = changes.title;
           if ('testObjectives' in changes) objEditor.setValue(changes.testObjectives);
           if ('howToTest' in changes) howEditor.setValue(changes.howToTest);
+          if ('exampleFindings' in changes) setEfRows(changes.exampleFindings);
           if ('references' in changes) setRefRows(changes.references);
           previewNow();
         }

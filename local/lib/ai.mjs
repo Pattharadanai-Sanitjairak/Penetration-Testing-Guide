@@ -8,13 +8,15 @@ import { HttpError } from './store.mjs';
 const ALLOWED_FIELDS = {
   engagement: ['name', 'about'],
   category: ['name', 'description'],
-  case: ['title', 'testObjectives', 'howToTest', 'references']
+  case: ['title', 'testObjectives', 'howToTest', 'exampleFindings', 'references']
 };
+
+const FINDING_SEVERITIES = ['Critical', 'High', 'Medium', 'Low', 'Information'];
 
 const FIELD_LABELS = {
   engagement: 'Engagement editor fields: "name" (plain text), "about" (Markdown).',
   category: 'Category editor fields: "name" (plain text), "description" (Markdown).',
-  case: 'Test-case editor fields: "title" (plain text), "testObjectives" (Markdown), "howToTest" (Markdown), "references" (array of {"title","url","author","date"}).'
+  case: 'Test-case editor fields: "title" (plain text), "testObjectives" (Markdown), "howToTest" (Markdown), "exampleFindings" (array of {"severity","name","summary"} where severity is one of Critical, High, Medium, Low, Information and summary is short Markdown), "references" (array of {"title","url","author","date"}).'
 };
 
 const SYSTEM_PROMPT = `You are a senior penetration tester and technical editor reviewing drafts for a public, read-only reference library of penetration testing test cases. The library contains generic reference methodology only - never real customer data or live vulnerability findings.
@@ -56,6 +58,21 @@ function sanitizeRefs(arr) {
     .filter((r) => r.title || r.url);
 }
 
+function sanitizeFindings(arr) {
+  return arr
+    .filter((f) => f && typeof f === 'object')
+    .map((f) => {
+      const sev = str(f.severity).trim();
+      const canonical = FINDING_SEVERITIES.find((s) => s.toLowerCase() === sev.toLowerCase()) || '';
+      return {
+        severity: canonical,
+        name: str(f.name).trim().slice(0, 300),
+        summary: str(f.summary).trim().slice(0, 8000)
+      };
+    })
+    .filter((f) => f.severity && f.name);
+}
+
 function sanitizeChanges(type, changes, draft) {
   const out = {};
   const allowed = ALLOWED_FIELDS[type];
@@ -69,6 +86,11 @@ function sanitizeChanges(type, changes, draft) {
       const next = sanitizeRefs(proposed);
       const current = Array.isArray(draft.references) ? sanitizeRefs(draft.references) : [];
       if (JSON.stringify(next) !== JSON.stringify(current)) out.references = next;
+    } else if (key === 'exampleFindings') {
+      if (!Array.isArray(proposed)) continue;
+      const next = sanitizeFindings(proposed);
+      const current = Array.isArray(draft.exampleFindings) ? sanitizeFindings(draft.exampleFindings) : [];
+      if (JSON.stringify(next) !== JSON.stringify(current)) out.exampleFindings = next;
     } else {
       if (typeof proposed !== 'string') continue;
       if (proposed === str(draft[key])) continue;

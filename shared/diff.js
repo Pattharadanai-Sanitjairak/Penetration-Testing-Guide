@@ -82,9 +82,18 @@
     }).join('\n');
   }
 
+  /* Flatten example findings into lines for diffing. */
+  function findingsToText(findings) {
+    return (Array.isArray(findings) ? findings : []).map(function (f) {
+      f = f || {};
+      return [f.severity || '', f.name || '', String(f.summary || '').replace(/\s+/g, ' ')].join(' | ');
+    }).join('\n');
+  }
+
   global.TCDiff = {
     diffLines: diffLines,
     renderHtml: renderHtml,
-    refsToText: refsToText
+    refsToText: refsToText,
+    findingsToText: findingsToText
   };
 })(typeof window !== 'undefined' ? window : globalThis);
