@@ -29,28 +29,28 @@
           "id": "15743340-e45f-4e05-8ae3-09bb40c51486",
           "code": "CFDM",
           "name": "Configuration and Deployment Management",
-          "description": "หมวด Configuration and Deployment Management มุ่งตรวจสอบการตั้งค่าของ Web Server, Application Server, Reverse Proxy, Cloud และกระบวนการ Deploy เพื่อหา Security Misconfiguration, ข้อมูลรั่วไหล และช่องโหว่เชิงโครงสร้างนอกเหนือจาก Source Code และ Logic ของ Application ภายใน Scope",
+          "description": "หมวด Configuration and Deployment Management มุ่งตรวจสอบการตั้งค่าความปลอดภัยของ Web Server, Application Server, Reverse Proxy, Cloud Infrastructure และกระบวนการ Deployment เพื่อค้นหา Security Misconfiguration, การรั่วไหลของไฟล์สำรองหรือข้อมูลความลับ, การตั้งค่า TLS/SSL, การกำหนด Security Headers รวมถึงช่องโหว่จากการเปิดใช้งานฟังก์ชันหรือ Service ที่ไม่จำเป็น นอกเหนือจากตัว Source Code และ Business Logic ของ Application ภายใน Scope",
           "caseCount": 11
         },
         {
           "id": "80e45538-19a5-4b99-8309-64323a1b380d",
           "code": "IDEN",
           "name": "Identity Management Testing",
-          "description": "",
+          "description": "การทดสอบกลไกบริหารจัดการอัตลักษณ์ (Identity Management Testing) มุ่งเน้นการตรวจสอบกระบวนการและมาตรการควบคุมวงจรชีวิตของผู้ใช้งาน (User Lifecycle) ตั้งแต่การลงทะเบียนบัญชีใหม่ การกำหนดสิทธิ์เริ่มต้น ไปจนถึงการยกเลิกหรือจัดการบัญชีผู้ใช้ โดยมีขอบเขตการทดสอบครอบคลุม:\n\n- **User Registration Process:** ตรวจสอบความปลอดภัยของระบบลงทะเบียนผู้ใช้งานใหม่ การตรวจสอบความถูกต้องของข้อมูล และการป้องกันการสวมรอยหรือสมัครบัญชีโดยไม่ได้รับอนุญาต\n- **Account Provisioning & Deprovisioning:** ตรวจสอบกระบวนการสร้าง ปรับปรุง และยกเลิกสิทธิ์ของบัญชีผู้ใช้เพื่อป้องกันสิทธิ์ตกค้างหรือการกำหนดสิทธิ์ไม่เหมาะสม\n- **Username Enumeration:** ตรวจสอบว่าระบบเปิดเผยรายชื่อผู้ใช้งานผ่านฟังก์ชันต่างๆ (เช่น หน้าสมัครสมาชิก หน้าลืมรหัสผ่าน หรือ Error Message) หรือไม่\n- **Role & Attribute Assignment:** ตรวจสอบการกำหนดบทบาทและสิทธิ์เริ่มต้นเพื่อป้องกันการแก้ไขพารามิเตอร์ (Parameter Tampering) ในขั้นตอนสมัครสมาชิกเพื่อยกระดับสิทธิ์ตนเอง\n\nการทดสอบในหมวดนี้อ้างอิงตามแนวทาง OWASP Web Security Testing Guide (WSTG) ในหมวด Identity Management Testing (WSTG-IDNT)",
           "caseCount": 5
         },
         {
           "id": "12cb827b-ef92-4d2e-a8c1-7756e5c38562",
           "code": "AUTN",
           "name": "Authentication",
-          "description": "",
+          "description": "หมวดหมู่นี้ครอบคลุมการทดสอบความมั่นคงปลอดภัยของกลไกการยืนยันตัวตน (Authentication) บนเว็บแอปพลิเคชัน เพื่อค้นหาข้อผิดพลาดทางลอจิก (Logic Flaws) หรือช่องโหว่ที่อาจเปิดโอกาสให้ผู้ไม่หวังดีข้ามผ่านการยืนยันตัวตน (Authentication Bypass) ปลอมแปลงเป็นผู้ใช้อื่น (Impersonation) หรือสุ่มเดาข้อมูลประจำตัวเข้าสู่ระบบ (Brute Force / Credential Stuffing)\n\n### ขอบเขตการทดสอบ (Scope)\n- **Login & Credential Transport:** ตรวจสอบความปลอดภัยของฟอร์มเข้าสู่ระบบ การส่งผ่านข้อมูลประจำตัว และการจัดการรหัสผ่าน\n- **Multi-Factor Authentication (MFA):** ตรวจสอบกลไกยืนยันตัวตนหลายปัจจัยและการข้ามผ่าน MFA (MFA Bypass)\n- **Rate Limiting & Account Lockout:** ตรวจสอบกลไกป้องกันการสุ่มรหัสผ่านและการทำ Brute Force\n- **Password Reset & Recovery:** ตรวจสอบกระบวนการตั้งรหัสผ่านใหม่ การส่ง Reset Token และการกู้คืนบัญชี\n- **Remember Me & Alternate Auth:** ตรวจสอบความปลอดภัยของฟังก์ชันจดจำการเข้าสู่ระบบ รวมถึงกลไก SSO / OAuth\n\n### อ้างอิง (References)\n- [OWASP WSTG - Authentication Testing](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/04-Authentication_Testing/)\n- [OWASP ASVS - Authentication Verification Requirements](https://owasp.org/www-project-application-security-verification-standard/)",
           "caseCount": 10
         },
         {
           "id": "00cd00fd-7e4f-402b-b45f-63e6844f575f",
           "code": "AUTZ",
           "name": "Authorization",
-          "description": "",
+          "description": "หมวดหมู่การทดสอบ **Authorization (การควบคุมสิทธิ์การใช้งาน)** ครอบคลุมการตรวจสอบความถูกต้องและประสิทธิภาพของกลไกการควบคุมสิทธิ์การเข้าถึงข้อมูลและฟังก์ชันการทำงานในระบบ Web Application เพื่อให้มั่นใจว่าผู้ใช้งานได้รับสิทธิ์ตามหลักการกำหนดสิทธิ์เท่าที่จำเป็น (Principle of Least Privilege)\n\n### ขอบเขตการทดสอบในหมวดหมู่นี้\n- **Directory Traversal / File Inclusion**: การทดสอบอ่านหรือเข้าถึงไฟล์ระบบผ่านสิทธิ์ที่มิได้รับอนุญาต\n- **Bypass Authorization Schema**: การทดสอบข้ามผ่านระบบตรวจสอบสิทธิ์ เช่น การเข้าถึง URL หรือ API Endpoint โดยตรง หรือการดัดแปลง HTTP Request Parameters\n- **Privilege Escalation (การยกระดับสิทธิ์)**:\n  - **Horizontal Privilege Escalation (IDOR / BOLA)**: การเข้าถึงหรือจัดการข้อมูลของผู้ใช้อื่นในระดับสิทธิ์เดียวกัน\n  - **Vertical Privilege Escalation (BFLA)**: การเข้าถึงฟังก์ชันหรือยกระดับสิทธิ์ตนเองเป็นผู้ใช้งานที่มีระดับสิทธิ์สูงกว่า (เช่น Administrator)\n- **Insecure Direct Object References (IDOR)**: การตรวจสอบการอ้างอิงทรัพยากรหรือวัตถุในระบบโดยตรงโดยขาดการตรวจสอบสิทธิ์ที่รัดกุม",
           "caseCount": 4
         },
         {
