@@ -22,14 +22,14 @@
           "id": "5ceef0b3-27cd-413e-bdc3-641e196366fe",
           "code": "INFO",
           "name": "Information Gathering",
-          "description": "หมวดหมู่ **Information Gathering** (การรวบรวมข้อมูลและ Reconnaissance) เป็นขั้นตอนแรกของการทดสอบเจาะระบบเว็บแอปพลิเคชัน เพื่อค้นหาและรวบรวมข้อมูลพื้นฐานทั้งหมดเกี่ยวกับระบบเป้าหมายก่อนเริ่มการทดสอบเชิงลึก\n\nการรวบรวมข้อมูลครอบคลุมทั้งแบบ Passive (เช่น การสืบค้นข้อมูลจากแหล่งข้อมูลสาธารณะ, OSINT, DNS Records) และ Active (เช่น การทำ Web Server Fingerprinting, การค้นหา Subdomain, Directory Enumeration และการสำรวจ Entry Points) ซึ่งช่วยให้ผู้ทดสอบมองเห็นภาพรวมของ Technology Stack, Application Architecture, Business Logic Workflow และพื้นที่การโจมตี (Attack Surface) ได้อย่างเป็นระบบ\n\n> **ข้อควรระวัง:** ต้องตรวจสอบและยืนยัน Scope ที่ได้รับอนุญาตเป็นลายลักษณ์อักษรอย่างเคร่งครัด ก่อนเริ่มทำ Active Reconnaissance เพื่อป้องกันไม่ให้ส่งผลกระทบต่อระบบ Production หรือส่งทราฟฟิกไปยังระบบนอกขอบเขตที่ตกลงไว้",
+          "description": "หมวดหมู่ **Information Gathering** (การรวบรวมข้อมูลและ Reconnaissance) เป็นขั้นตอนแรกของการทดสอบเจาะระบบเว็บแอปพลิเคชัน เพื่อค้นหาและรวบรวมข้อมูลพื้นฐานทั้งหมดเกี่ยวกับระบบเป้าหมายก่อนเริ่มการทดสอบเชิงลึก\n\nการรวบรวมข้อมูลครอบคลุมทั้งแบบ Passive (เช่น การสืบค้นข้อมูลจากแหล่งข้อมูลสาธารณะ, OSINT, DNS Records) และ Active (เช่น การทำ Web Server Fingerprinting, การค้นหา Subdomain, Directory Enumeration และการสำรวจ Entry Points) ซึ่งช่วยให้ผู้ทดสอบมองเห็นภาพรวมของ Technology Stack, Application Architecture, Business Logic Workflow และพื้นที่การโจมตี (Attack Surface) ได้อย่างเป็นระบบ",
           "caseCount": 6
         },
         {
           "id": "15743340-e45f-4e05-8ae3-09bb40c51486",
           "code": "CFDM",
           "name": "Configuration and Deployment Management",
-          "description": "หมวด Configuration and Deployment Management มุ่งตรวจสอบการตั้งค่าความปลอดภัยของ Web Server, Application Server, Reverse Proxy, Cloud Infrastructure และกระบวนการ Deployment เพื่อค้นหา Security Misconfiguration, การรั่วไหลของไฟล์สำรองหรือข้อมูลความลับ, การตั้งค่า TLS/SSL, การกำหนด Security Headers รวมถึงช่องโหว่จากการเปิดใช้งานฟังก์ชันหรือ Service ที่ไม่จำเป็น นอกเหนือจากตัว Source Code และ Business Logic ของ Application ภายใน Scope",
+          "description": "หมวด Configuration and Deployment Management มุ่งเน้นการประเมินและตรวจสอบการตั้งค่าความปลอดภัยของ Web Server, Application Server, Reverse Proxy, Container/Cloud Infrastructure และกระบวนการ Deployment เพื่อค้นหาปัญหา Security Misconfiguration, การเปิดใช้งานฟังก์ชันหรือ Admin Interface ที่ไม่จำเป็น, การรั่วไหลของ Sensitive Files และ Backup Files, การตั้งค่า TLS/SSL และ Security Headers ที่ไม่รัดกุม ตลอดจนช่องโหว่ในโครงสร้างพื้นฐานที่รองรับ Web Application",
           "caseCount": 11
         },
         {
